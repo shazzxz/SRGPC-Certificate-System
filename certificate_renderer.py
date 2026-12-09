@@ -342,7 +342,7 @@ def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):
         c.setStrokeColor(accent); c.setLineWidth(2.4); c.roundRect(SAFE, SAFE, PAGE_W-2*SAFE, PAGE_H-2*SAFE, 12, fill=0, stroke=1)
         c.setStrokeColor(colors.HexColor("#c9b7e8")); c.setLineWidth(0.75); c.roundRect(SAFE+12, SAFE+12, PAGE_W-2*(SAFE+12), PAGE_H-2*(SAFE+12), 9, fill=0, stroke=1)
         c.setFillColor(soft)
-        for x, y in [(60, PAGE_H-60),(PAGE_W-60, PAGE_H-60),(60,60),(PAGE_W-60,60)]:
+        for x, y in [(60, PAGE_H-60),(PAGE_W-60, PAGE_H-60)]:
             c.circle(x, y, 7, fill=1, stroke=0)
     elif tpl == "burgundy":
         wine = colors.HexColor("#6f1d2a")
@@ -354,12 +354,7 @@ def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):
         c.setFillColor(wine2); c.rect(0, 0, PAGE_W, 12, fill=1, stroke=0)
         c.setStrokeColor(gold); c.setLineWidth(1.5); c.roundRect(SAFE, SAFE, PAGE_W-2*SAFE, PAGE_H-2*SAFE, 12, fill=0, stroke=1)
         c.setStrokeColor(colors.HexColor("#dfcda4")); c.setLineWidth(0.6); c.roundRect(SAFE+10, SAFE+10, PAGE_W-2*(SAFE+10), PAGE_H-2*(SAFE+10), 9, fill=0, stroke=1)
-        # restrained corner ornaments instead of a heavy top banner
-        for ox, oy, sx, sy in [(SAFE+20, PAGE_H-SAFE-20, 1, -1), (PAGE_W-SAFE-20, PAGE_H-SAFE-20, -1, -1),
-                               (SAFE+20, SAFE+20, 1, 1), (PAGE_W-SAFE-20, SAFE+20, -1, 1)]:
-            c.setStrokeColor(gold); c.setLineWidth(0.8)
-            c.line(ox, oy, ox+sx*18, oy+sy*18)
-            c.line(ox+sx*5, oy, ox+sx*18, oy+sy*13)
+        # The plain double border leaves the footer margins unobstructed.
     elif tpl == "skyline":
         c.setFillColor(colors.HexColor("#0b3b72")); c.rect(0, 0, 102, PAGE_H, fill=1, stroke=0)
         c.setFillColor(colors.HexColor("#0ea5e9")); c.rect(0, PAGE_H-10, PAGE_W, 10, fill=1, stroke=0)
@@ -368,20 +363,15 @@ def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):
         c.setStrokeColor(colors.HexColor("#cbd5e1")); c.setLineWidth(0.7); c.rect(118, 24, PAGE_W-142, PAGE_H-48, fill=0, stroke=1)
     elif tpl == "academic_blueprint":
         navy = colors.HexColor("#16324f")
-        blue = colors.HexColor("#1f5f9a")
         c.setStrokeColor(navy); c.setLineWidth(1.6); c.rect(24, 24, PAGE_W-48, PAGE_H-48, fill=0, stroke=1)
         c.setStrokeColor(colors.HexColor("#9db8d1")); c.setLineWidth(0.7); c.setDash(3, 2); c.rect(34, 34, PAGE_W-68, PAGE_H-68, fill=0, stroke=1); c.setDash()
-        c.setStrokeColor(blue); c.setLineWidth(1.2)
-        c.line(50, PAGE_H-58, 182, PAGE_H-58); c.line(PAGE_W-182, PAGE_H-58, PAGE_W-50, PAGE_H-58)
-        c.line(50, 58, 182, 58); c.line(PAGE_W-182, 58, PAGE_W-50, 58)
-        for x in (54, PAGE_W-54):
-            c.line(x, PAGE_H-58, x, PAGE_H-86); c.line(x, 58, x, 86)
+        # Corner guides removed: they crossed the footer metadata and QR.
     elif tpl == "heritage_seal":
         green = colors.HexColor("#2f6b4f")
         gold = colors.HexColor("#b49755")
         c.setStrokeColor(green); c.setLineWidth(2.0); c.roundRect(24, 24, PAGE_W-48, PAGE_H-48, 10, fill=0, stroke=1)
         c.setStrokeColor(gold); c.setLineWidth(0.8); c.roundRect(36, 36, PAGE_W-72, PAGE_H-72, 8, fill=0, stroke=1)
-        for x, y in [(56,56),(PAGE_W-56,56),(56,PAGE_H-56),(PAGE_W-56,PAGE_H-56)]:
+        for x, y in [(56,PAGE_H-56),(PAGE_W-56,PAGE_H-56)]:
             c.setFillColor(colors.HexColor("#e4eee7")); c.circle(x,y,14,fill=1,stroke=0)
             c.setStrokeColor(gold); c.setLineWidth(0.7); c.circle(x,y,8,fill=0,stroke=1)
             c.line(x-5,y,x+5,y); c.line(x,y-5,x,y+5)
@@ -389,14 +379,15 @@ def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):
         teal = colors.HexColor("#0f766e")
         c.setFillColor(colors.HexColor("#eaf7f4")); c.rect(0,0,18,PAGE_H,fill=1,stroke=0); c.rect(PAGE_W-18,0,18,PAGE_H,fill=1,stroke=0)
         c.setStrokeColor(teal); c.setLineWidth(1.5); c.rect(29,29,PAGE_W-58,PAGE_H-58,fill=0,stroke=1)
-        c.setLineWidth(0.9); c.arc(PAGE_W/2-96, PAGE_H-122, PAGE_W/2+96, PAGE_H+70, 0, 180)
-        c.setStrokeColor(colors.HexColor("#9fcfc7")); c.setLineWidth(0.7); c.arc(PAGE_W/2-82, PAGE_H-110, PAGE_W/2+82, PAGE_H+54, 0, 180)
+        c.setLineWidth(0.9); c.arc(PAGE_W/2-96, 465, PAGE_W/2+96, 583, 0, 180)
+        c.setStrokeColor(colors.HexColor("#9fcfc7")); c.setLineWidth(0.7); c.arc(PAGE_W/2-82, 485, PAGE_W/2+82, 575, 0, 180)
     elif tpl == "copper_ledger":
         copper = colors.HexColor("#a85b2a")
         c.setStrokeColor(copper); c.setLineWidth(1.6); c.rect(25,25,PAGE_W-50,PAGE_H-50,fill=0,stroke=1)
         c.setStrokeColor(colors.HexColor("#d7ae8d")); c.setLineWidth(0.7); c.rect(36,36,PAGE_W-72,PAGE_H-72,fill=0,stroke=1)
         c.setStrokeColor(colors.HexColor("#c78960")); c.setLineWidth(0.6)
-        for y in range(86, int(PAGE_H-85), 24):
+        # Keep ledger marks clear of the signature, footer and QR bands.
+        for y in range(134, int(PAGE_H-85), 24):
             c.line(42,y,65,y); c.line(PAGE_W-65,y,PAGE_W-42,y)
     elif tpl == "ivory_ribbon":
         navy = colors.HexColor("#24354a")
@@ -415,14 +406,14 @@ def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):
     elif tpl == "cobalt_wave":
         cobalt = colors.HexColor("#2458c7")
         c.setStrokeColor(cobalt); c.setLineWidth(1.8); c.roundRect(25,25,PAGE_W-50,PAGE_H-50,14,fill=0,stroke=1)
-        p = c.beginPath(); p.moveTo(0,54); p.curveTo(130,20,240,78,370,46); p.curveTo(520,10,650,76,PAGE_W,38); p.lineTo(PAGE_W,0); p.lineTo(0,0); p.close()
+        # Confine the wave to the bottom edge, below footer text and QR.
+        p = c.beginPath(); p.moveTo(0,16); p.curveTo(130,4,240,19,370,10); p.curveTo(520,2,650,18,PAGE_W,9); p.lineTo(PAGE_W,0); p.lineTo(0,0); p.close()
         c.setFillColor(colors.HexColor("#dce6fb")); c.drawPath(p,fill=1,stroke=0)
-        c.setStrokeColor(colors.HexColor("#9ab5eb")); c.setLineWidth(0.9); c.arc(40,38,150,106,190,160); c.arc(PAGE_W-150,38,PAGE_W-40,106,10,160)
     elif tpl == "sage_garden":
         sage = colors.HexColor("#5f7f51")
         c.setStrokeColor(sage); c.setLineWidth(1.8); c.roundRect(24,24,PAGE_W-48,PAGE_H-48,12,fill=0,stroke=1)
         c.setStrokeColor(colors.HexColor("#b7c7ad")); c.setLineWidth(0.7); c.roundRect(37,37,PAGE_W-74,PAGE_H-74,9,fill=0,stroke=1)
-        for x, y, dx, dy in [(54,PAGE_H-54,16,-18),(PAGE_W-54,PAGE_H-54,-16,-18),(54,54,16,18),(PAGE_W-54,54,-16,18)]:
+        for x, y, dx, dy in [(54,PAGE_H-54,16,-18),(PAGE_W-54,PAGE_H-54,-16,-18)]:
             c.setStrokeColor(sage); c.setLineWidth(0.8); c.line(x,y,x+dx,y+dy); c.circle(x+dx,y+dy,4,fill=0,stroke=1); c.circle(x+dx*0.7,y+dy*0.65,3,fill=1,stroke=0)
     elif tpl == "charcoal_gold":
         gold = colors.HexColor("#d2ad5f")
@@ -432,16 +423,14 @@ def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):
         c.setFillColor(colors.HexColor("#2a2417")); c.circle(PAGE_W/2,PAGE_H-68,36,fill=1,stroke=0)
     elif tpl == "coastal":
         blue = colors.HexColor("#0b82a5")
-        coral = colors.HexColor("#e49b7e")
-        c.setFillColor(coral); c.rect(0,0,14,PAGE_H,fill=1,stroke=0); c.setFillColor(colors.HexColor("#d9f0f6")); c.rect(14,0,42,PAGE_H,fill=1,stroke=0)
+        c.setFillColor(colors.HexColor("#e49b7e")); c.rect(0,0,14,PAGE_H,fill=1,stroke=0)
+        c.setFillColor(colors.HexColor("#d9f0f6")); c.rect(14,0,42,PAGE_H,fill=1,stroke=0)
         c.setStrokeColor(blue); c.setLineWidth(1.3); c.roundRect(66,24,PAGE_W-90,PAGE_H-48,10,fill=0,stroke=1)
-        c.setStrokeColor(colors.HexColor("#9bcbd8")); c.setLineWidth(0.9)
-        c.line(80,52,220,52); c.line(220,52,360,58); c.line(360,58,500,50); c.line(500,50,640,57); c.line(640,57,PAGE_W-45,51)
     elif tpl == "geometric":
         indigo = colors.HexColor("#4056a1")
         c.setStrokeColor(indigo); c.setLineWidth(1.4); c.rect(24,24,PAGE_W-48,PAGE_H-48,fill=0,stroke=1)
         c.setStrokeColor(colors.HexColor("#d7dcef")); c.setLineWidth(0.7); c.rect(34,34,PAGE_W-68,PAGE_H-68,fill=0,stroke=1)
-        for x,y in [(56,56),(PAGE_W-56,56),(56,PAGE_H-56),(PAGE_W-56,PAGE_H-56)]:
+        for x,y in [(56,PAGE_H-56),(PAGE_W-56,PAGE_H-56)]:
             path=c.beginPath(); path.moveTo(x,y-9); path.lineTo(x+9,y); path.lineTo(x,y+9); path.lineTo(x-9,y); path.close()
             c.setFillColor(colors.HexColor("#e8ebf8")); c.drawPath(path,fill=1,stroke=0); c.setStrokeColor(indigo); c.setLineWidth(0.6); c.drawPath(path,fill=0,stroke=1)
     elif tpl == "monochrome":

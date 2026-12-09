@@ -517,9 +517,9 @@ def test_certificate_layout_header_footer_clearance(app):
     assert "addQrTransparencyFilter" not in preview
     assert "filter:'url(#qr-transparent-bg)'" not in preview
     assert "addImage(svg,qrUrl,qrX+14,485,68,68,{'image-rendering':'pixelated'})" in preview
-    assert "M80 544 L220 544" in preview
+    assert "M80 544 L220 544" not in preview
     renderer_source = (root / "certificate_renderer.py").read_text(encoding="utf-8")
-    assert "c.line(80,52,220,52)" in renderer_source
+    assert "c.line(80,52,220,52)" not in renderer_source
     assert "FOOTER_PANEL_BOTTOM" not in renderer_source
     assert "addLine(svg,36,84,806,84" not in preview
 
@@ -863,15 +863,60 @@ def test_original_certificate_style_is_restored_and_preview_cache_is_fresh():
     preview = (root / "static" / "app.js").read_text(encoding="utf-8")
     renderer = (root / "certificate_renderer.py").read_text(encoding="utf-8")
 
-    # Keep the original single-line footer, crest scale, and template art.
-    assert "filename='app.js', v='18'" in base_template
+    # Keep the single-line footer and crest scale while keeping frame art outside content zones.
+    assert "filename='app.js', v='19'" in base_template
     assert "Protected footer panel" not in preview
     assert "addText(svg,'SRGPC',cx,125" in preview
     assert "addImage(svg,stage.dataset.logoUrl,cx-32,40,64,64)" in preview
-    assert "M80 544 L220 544" in preview
+    assert "M80 544 L220 544" not in preview
     assert "FOOTER_TEXT_Y = 50" in renderer
     assert "FOOTER_PANEL_BOTTOM" not in renderer
 
+
+
+
+def test_all_template_frame_art_stays_clear_of_footer_and_qr_zones():
+    from pathlib import Path
+    import certificate_renderer as renderer
+
+    root = Path(__file__).resolve().parents[1]
+    preview = (root / "static" / "app.js").read_text(encoding="utf-8")
+    pdf_frame = (root / "certificate_renderer.py").read_text(encoding="utf-8")
+
+    assert len(renderer.TEMPLATES) == 20
+    # Academic Blueprint: remove long top/bottom guide lines.
+    assert "c.line(50, 58, 182, 58)" not in pdf_frame
+    assert "addLine(svg,50,537,182,537" not in preview
+
+    # Lower corner ornaments are kept out of the footer/QR bands.
+    assert "[(60, PAGE_H-60),(PAGE_W-60, PAGE_H-60)]" in pdf_frame
+    assert "[[60,60],[782,60]]" in preview
+    assert "[(56,56),(PAGE_W-56,56),(56,PAGE_H-56)" not in pdf_frame
+    assert "[[56,56],[786,56],[56,539]" not in preview
+    assert "[(54,PAGE_H-54,16,-18),(PAGE_W-54,PAGE_H-54,-16,-18)]" in pdf_frame
+    assert "[[54,56,16,18],[788,56,-16,18]]" in preview
+    assert "[(56,56),(PAGE_W-56,56),(56,PAGE_H-56)" not in pdf_frame
+    assert "[[56,56],[786,56],[56,539]" not in preview
+
+    # Copper Ledger marks start above the protected signature/footer/QR band.
+    assert "for y in range(134, int(PAGE_H-85), 24)" in pdf_frame
+    assert "for(let py=134;py<510;py+=24)" in preview
+
+    # Coastal baseline removed, Cobalt wave confined to the outside bottom edge.
+    assert "c.line(80,52,220,52)" not in pdf_frame
+    assert "M80 544 L220 544" not in preview
+    assert "p.moveTo(0,16)" in pdf_frame
+    assert "M0 579 C130 591 240 576 370 585" in preview
+
+    # Teal Arch must occupy the same top header band in PDF and browser preview.
+    assert "c.arc(PAGE_W/2-96, 465, PAGE_W/2+96, 583, 0, 180)" in pdf_frame
+    assert "M325 71 A96 59 0 0 1 517 71" in preview
+    assert "c.arc(PAGE_W/2-96, PAGE_H-122" not in pdf_frame
+    assert "M325 473 A96 96" not in preview
+
+    # The QR label remains absent and no old backing-card treatment returns.
+    assert "SCAN TO VERIFY" not in preview
+    assert "SCAN TO VERIFY" not in pdf_frame
 
 def test_footer_rows_have_small_template_specific_inset_from_lower_border():
     import certificate_renderer as renderer
@@ -889,8 +934,8 @@ def test_footer_rows_have_small_template_specific_inset_from_lower_border():
     assert renderer.FOOTER_TEXT_Y_BY_TEMPLATE == expected
     assert set(expected) == set(renderer.TEMPLATES)
     for template, baseline in expected.items():
-        # Existing borders/decorations remain untouched; values stay low in
-        # the page with a modest inset rather than a large empty footer gap.
+        # Footer baselines remain consistent while lower frame decoration stays
+        # outside the metadata and verification-code areas.
         assert 0 < renderer.footer_text_y(template) <= 56
         assert renderer.footer_text_y(template) == baseline
     assert "const footerBaselines=" in preview
