@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}HOD Dashboard · SRGPC{% endblock %}
-{% block heading %}Dashboard{% endblock %}
+{% block heading %}HOD Dashboard{% endblock %}
 {% block subheading %}Manage student requests and issued certificates.{% endblock %}
 {% block topaction %}<a href="{{ url_for('admin_generate_page') }}" class="primary-btn">New Certificate</a>{% endblock %}
 {% block content %}
@@ -24,16 +24,15 @@
     </div>
   </section>
   <section class="panel quick-panel">
-    <div class="panel-head"><div><h2>Quick Actions</h2><p>Frequently used tasks.</p></div></div>
+    <div class="panel-head"><div><h2>Quick Actions</h2><p>Common office tasks.</p></div></div>
     <div class="quick-actions">
-      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_requests',status='Pending') }}"><b>!</b><span>Review Requests</span><small>{{ pending }} pending requests</small></a>{% endif %}
-      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_generate_page') }}"><b>＋</b><span>Generate Certificate</span><small>Create a certificate manually</small></a>{% endif %}
-      <a class="action-card" href="{{ url_for('admin_certificates') }}"><b>▤</b><span>Certificate Archive</span><small>Search and manage issued records</small></a>
-      <a class="action-card" href="{{ url_for('admin_verify_page') }}"><b>✓</b><span>Verify Certificate</span><small>Check an SRGPC certificate ID</small></a>
-      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_templates') }}"><b>▣</b><span>Certificate Templates</span><small>College-wide generation defaults</small></a>{% endif %}
-      <a class="action-card" href="{{ url_for('admin_analytics') }}"><b>◫</b><span>Reports & Audit</span><small>Statistics and administrative history</small></a>
-    </div>
-  </section>
+      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_requests',status='Pending') }}"><span>Review Requests</span><small>{{ pending }} pending</small></a>{% endif %}
+      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_generate_page') }}"><span>Generate Certificate</span></a>{% endif %}
+      <a class="action-card" href="{{ url_for('admin_certificates') }}"><span>Certificate Archive</span></a>
+      <a class="action-card" href="{{ url_for('admin_verify_page') }}"><span>Verify Certificate</span></a>
+      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_templates') }}"><span>Certificate Templates</span></a>{% endif %}
+      <a class="action-card" href="{{ url_for('admin_analytics') }}"><span>Reports and Audit</span></a>
+    </div>  </section>
 </div>
 
 <section class="panel history-panel">
