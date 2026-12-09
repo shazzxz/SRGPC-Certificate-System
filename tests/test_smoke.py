@@ -552,6 +552,8 @@ def test_qr_preview_toggle_and_certificate_qr_background_are_transparent(app):
     # The browser QR assets are PNGs with genuinely transparent quiet zones.
     dark_preview = Image.open(root / "static" / "preview_qr.png").convert("RGBA")
     light_preview = Image.open(root / "static" / "preview_qr_light.png").convert("RGBA")
+    assert dark_preview.size == (37, 37)
+    assert light_preview.size == (37, 37)
     assert dark_preview.getpixel((0, 0))[3] == 0
     assert light_preview.getpixel((0, 0))[3] == 0
     assert any(px[3] == 255 and px[:3] == (32, 33, 36) for px in dark_preview.getdata())
@@ -564,7 +566,7 @@ def test_qr_preview_toggle_and_certificate_qr_background_are_transparent(app):
     assert "const includeQr=qrToggle ? qrToggle.checked : true;" in preview
     assert "qrToggle.addEventListener('change',refreshQr)" in preview
     assert "qrToggle.addEventListener('input',refreshQr)" in preview
-    assert "app.js', v='16'" in base
+    assert "app.js', v='17'" in base
 
     # Both certificate themes use separate transparent QR assets; no tile/filter.
     assert "addQrTransparencyFilter" not in preview

@@ -141,7 +141,7 @@ function renderLiveCertificate(){
     const qrUrl=(tpl==='midnight'||tpl==='charcoal_gold')
       ? (stage.dataset.qrLightUrl||stage.dataset.qrUrl)
       : stage.dataset.qrUrl;
-    addImage(svg,qrUrl,qrX+14,485,68,68);
+    addImage(svg,qrUrl,qrX+14,485,68,68,{'image-rendering':'pixelated'});
     addText(svg,'SCAN TO VERIFY',qrX+48,563,{font:ff,size:7.4,weight:700,fill:t.accent,length:86,minSize:6.4});
   }
 }
