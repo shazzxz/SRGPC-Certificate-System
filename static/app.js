@@ -50,6 +50,19 @@ function addLine(svg,x1,y1,x2,y2,attrs={}){const e=svgEl('line',{x1,y1,x2,y2,...
 function addCircle(svg,cx,cy,r,attrs={}){const e=svgEl('circle',{cx,cy,r,...attrs});svg.appendChild(e);return e;}
 function addPath(svg,d,attrs={}){const e=svgEl('path',{d,...attrs});svg.appendChild(e);return e;}
 function addImage(svg,href,x,y,w,h,attrs={}){if(!href)return null;const e=svgEl('image',{href,x,y,width:w,height:h,preserveAspectRatio:'xMidYMid meet',...attrs});svg.appendChild(e);return e;}
+function addQrTransparencyFilter(svg,ink){
+  const hex=String(ink||'#202124').replace('#','');
+  const rgb=[0,2,4].map(i=>(parseInt(hex.slice(i,i+2),16)/255).toFixed(4));
+  const defs=svgEl('defs');
+  const filter=svgEl('filter',{id:'qr-transparent-bg','color-interpolation-filters':'sRGB',x:'-5%',y:'-5%',width:'110%',height:'110%'});
+  const matrix=svgEl('feColorMatrix',{
+    type:'matrix',
+    values:`0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} -1 -1 -1 0 3`
+  });
+  filter.appendChild(matrix);
+  defs.appendChild(filter);
+  svg.appendChild(defs);
+}
 function fitLen(text,max){const n=[...String(text||'')].length;return Math.max(24,Math.min(max, max*(Math.max(0.58, 1-(n-24)*0.018))));}
 function splitPreview(text,maxChars=58){const words=String(text||'').trim().split(/\s+/).filter(Boolean);let a='',b='';for(const w of words){if((a+' '+w).trim().length<=maxChars||!a)a=(a+' '+w).trim();else b=(b+' '+w).trim();}return [a,b];}
 function drawPreviewFrame(svg,t){
@@ -81,6 +94,8 @@ function renderLiveCertificate(){
   const name=get('name')||'Student Name', roll=get('roll')||'CSE24017', activity=get('activity')||'Activity / Event', position=get('position')||'Position / Achievement';
   const type=get('certificate_type')||'Achievement', year=get('academic_year')||'2026-27', font=get('font_family')||'Helvetica';
   const tpl=get('templateSelect')||'classic'; activePreviewTemplate=tpl;
+  const qrToggle=document.getElementById('showQr');
+  const includeQr=qrToggle ? qrToggle.checked : true;
   const t=PREVIEW_THEMES[tpl]||PREVIEW_THEMES.classic; const ff=PREVIEW_FONTS[font]||PREVIEW_FONTS.Helvetica;
   svg.replaceChildren(); drawPreviewFrame(svg,t);
   const contentCenters={modern:462,skyline:468,coastal:442};
@@ -133,18 +148,30 @@ function renderLiveCertificate(){
   addText(svg,'SRGPC-PREVIEW',footer.idX,footerY,{font:ff,size:10,fill:t.ink,length:footer.idW,minSize:8.6});
 
   const qrX=706;
-  if(document.getElementById('showQr')?.checked !== false){
-    addRect(svg,qrX,475,96,96,{fill:'#fff',stroke:t.accent,'stroke-width':0.8,rx:8});
-    addImage(svg,stage.dataset.qrUrl,qrX+14,485,68,68);
+  if(includeQr){
+    addQrTransparencyFilter(svg,t.ink);
+    addImage(svg,stage.dataset.qrUrl,qrX+14,485,68,68,{filter:'url(#qr-transparent-bg)'});
     addText(svg,'SCAN TO VERIFY',qrX+48,563,{font:ff,size:7.4,weight:700,fill:t.accent,length:86,minSize:6.4});
   }
 }
 let activePreviewTemplate='classic';let previewFrameTimer=null;
 function bindCertificateLivePreview(){
   const form=document.getElementById('certForm');const stage=document.getElementById('certificateLivePreview');if(!form||!stage)return;
-  const ids=['name','roll','activity','position','certificate_type','academic_year','font_family','templateSelect','showQr'];
+  if(form.dataset.previewBound==='1')return;
+  form.dataset.previewBound='1';
+  const ids=['name','roll','activity','position','certificate_type','academic_year','font_family','templateSelect'];
   const refresh=()=>{cancelAnimationFrame(previewFrameTimer);previewFrameTimer=requestAnimationFrame(renderLiveCertificate);};
   ids.forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('input',refresh);el.addEventListener('change',refresh);}});
+  const qrToggle=document.getElementById('showQr');
+  if(qrToggle){
+    const refreshQr=()=>{
+      cancelAnimationFrame(previewFrameTimer);
+      previewFrameTimer=null;
+      renderLiveCertificate();
+    };
+    qrToggle.addEventListener('input',refreshQr);
+    qrToggle.addEventListener('change',refreshQr);
+  }
   renderLiveCertificate();
 }
 function setupSignatureCanvas(kind){const c=document.getElementById('canvas-'+kind);if(!c)return;const ctx=c.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0f172a';let drawing=false;function pos(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*(c.width/r.width),y:(e.clientY-r.top)*(c.height/r.height)}}function start(e){e.preventDefault();drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);liveSignature(kind,c.toDataURL('image/png'));}function move(e){if(!drawing)return;e.preventDefault();const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();liveSignature(kind,c.toDataURL('image/png'));}function end(){drawing=false;}c.addEventListener('pointerdown',start);c.addEventListener('pointermove',move);window.addEventListener('pointerup',end);}

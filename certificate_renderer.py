@@ -211,15 +211,50 @@ def draw_wrapped_center_fit(c: canvas.Canvas, text: str, font: str, x: float, y:
     return y - max(0, len(lines) - 1) * leading
 
 
-def draw_qr(c: canvas.Canvas, data: str, x: float, y: float, size: float = QR_SIZE):
-    qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=8, border=4)
+def make_qr_image(data: str, foreground: str = "#202124"):
+    """Create a QR image whose quiet zone is transparent, not a white tile."""
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
+        border=4,
+    )
     qr.add_data(data)
     qr.make(fit=True)
-    img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+
+    # Use a distinctive temporary background colour, then make only that
+    # colour transparent. This still works for light-ink/dark-paper designs.
+    background = (255, 0, 255)
+    img = qr.make_image(fill_color=foreground, back_color=background).convert("RGBA")
+    pixels = img.load()
+    for row in range(img.height):
+        for column in range(img.width):
+            if pixels[column, row][:3] == background:
+                pixels[column, row] = (0, 0, 0, 0)
+    return img
+
+
+def draw_qr(
+    c: canvas.Canvas,
+    data: str,
+    x: float,
+    y: float,
+    size: float = QR_SIZE,
+    foreground: str = "#202124",
+):
+    img = make_qr_image(data, foreground=foreground)
     tmp = BytesIO()
     img.save(tmp, format="PNG")
     tmp.seek(0)
-    c.drawImage(ImageReader(tmp), x, y, width=size, height=size, preserveAspectRatio=True, mask="auto")
+    c.drawImage(
+        ImageReader(tmp),
+        x,
+        y,
+        width=size,
+        height=size,
+        preserveAspectRatio=True,
+        mask="auto",
+    )
 
 
 def draw_signature(c: canvas.Canvas, path: Optional[Path], center_x: float, line_y: float, label: str, font: str, ink, line_color):
@@ -267,12 +302,28 @@ def draw_footer_metadata(c: canvas.Canvas, info: dict, font: dict, theme: dict, 
 def draw_footer(c: canvas.Canvas, info: dict, verification_url: Optional[str], font: dict, theme: dict, tpl: str):
     draw_footer_metadata(c, info, font, theme, tpl)
     if verification_url:
-        c.setFillColor(colors.white)
-        c.setStrokeColor(colors.HexColor(theme["accent"]))
-        c.setLineWidth(0.8)
-        c.roundRect(QR_BOX_X, QR_BOX_Y, QR_BOX, QR_BOX, 8, fill=1, stroke=1)
-        draw_qr(c, verification_url, QR_BOX_X + (QR_BOX - QR_SIZE) / 2, QR_BOX_Y + 18, QR_SIZE)
-        draw_fit_centered(c, "SCAN TO VERIFY", font["bold"], QR_BOX_X + QR_BOX / 2, QR_BOX_Y + 8, QR_BOX - 10, 7.4, 6.4, colors.HexColor(theme["accent"]), 0.2)
+        # No white tile: the QR quiet zone is transparent so the certificate
+        # paper colour shows through, including on the darker templates.
+        draw_qr(
+            c,
+            verification_url,
+            QR_BOX_X + (QR_BOX - QR_SIZE) / 2,
+            QR_BOX_Y + 18,
+            QR_SIZE,
+            foreground=theme["ink"],
+        )
+        draw_fit_centered(
+            c,
+            "SCAN TO VERIFY",
+            font["bold"],
+            QR_BOX_X + QR_BOX / 2,
+            QR_BOX_Y + 8,
+            QR_BOX - 10,
+            7.4,
+            6.4,
+            colors.HexColor(theme["accent"]),
+            0.2,
+        )
 
 
 def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):

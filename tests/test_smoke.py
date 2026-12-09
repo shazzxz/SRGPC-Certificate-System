@@ -513,7 +513,9 @@ def test_certificate_layout_header_footer_clearance(app):
     assert "footer.rollX,footerY" in preview
     assert "footer.typeX,footerY" in preview and "footer.idX,footerY" in preview
     assert "Protected footer panel" not in preview
-    assert "addRect(svg,qrX,475,96,96" in preview
+    assert "addRect(svg,qrX,475,96,96" not in preview
+    assert "addQrTransparencyFilter(svg,t.ink)" in preview
+    assert "filter:'url(#qr-transparent-bg)'" in preview
     assert "M80 544 L220 544" in preview
     renderer_source = (root / "certificate_renderer.py").read_text(encoding="utf-8")
     assert "c.line(80,52,220,52)" in renderer_source
@@ -521,6 +523,41 @@ def test_certificate_layout_header_footer_clearance(app):
     assert "addLine(svg,36,84,806,84" not in preview
 
 
+
+
+
+def test_qr_preview_toggle_and_certificate_qr_background_are_transparent(app):
+    from pathlib import Path
+    import certificate_renderer as renderer
+
+    root = Path(__file__).resolve().parents[1]
+    preview = (root / "static" / "app.js").read_text(encoding="utf-8")
+    base = (root / "templates" / "base.html").read_text(encoding="utf-8")
+    renderer_source = (root / "certificate_renderer.py").read_text(encoding="utf-8")
+
+    # A transparent quiet zone lets the selected certificate paper show through.
+    qr_image = renderer.make_qr_image("https://example.com/verify/preview", foreground="#202124")
+    assert qr_image.mode == "RGBA"
+    assert qr_image.getpixel((0, 0))[3] == 0
+    assert any(
+        qr_image.getpixel((x, y))[:3] == (32, 33, 36)
+        and qr_image.getpixel((x, y))[3] == 255
+        for y in range(qr_image.height)
+        for x in range(qr_image.width)
+    )
+
+    # Unchecking the option forces an immediate full redraw, and the JS cache
+    # version changes so browsers do not keep a previous preview implementation.
+    assert "const includeQr=qrToggle ? qrToggle.checked : true;" in preview
+    assert "qrToggle.addEventListener('change',refreshQr)" in preview
+    assert "qrToggle.addEventListener('input',refreshQr)" in preview
+    assert "app.js', v='15'" in base
+
+    # Neither browser preview nor the PDF renderer paints a white QR card.
+    assert "addRect(svg,qrX,475,96,96" not in preview
+    assert "fill:'#fff',stroke:t.accent" not in preview
+    assert "roundRect(QR_BOX_X, QR_BOX_Y, QR_BOX, QR_BOX" not in renderer_source
+    assert "foreground=theme[\"ink\"]" in renderer_source
 
 def test_admin_can_issue_pending_request_to_linked_student_account(app):
     from app import get_db
