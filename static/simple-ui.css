@@ -390,3 +390,154 @@ body.portal-simple h3 { letter-spacing: 0 !important; }
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Final typography and dashboard layout correction. */
+body.portal-simple,
+body.portal-simple :not(.certificate):not(.certificate *) {
+  font-family: Arial, Helvetica, sans-serif !important;
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  hyphens: none !important;
+}
+body.portal-simple { font-size: 14px !important; line-height: 1.45 !important; }
+body.portal-simple .brand-name { font-size: 20px !important; line-height: 1.2 !important; font-weight: 700 !important; }
+body.portal-simple .brand-sub { font-size: 12px !important; line-height: 1.35 !important; }
+body.portal-simple .profile strong { font-size: 14px !important; line-height: 1.3 !important; }
+body.portal-simple .profile span { font-size: 12px !important; line-height: 1.35 !important; }
+body.portal-simple .nav-item { font-size: 14px !important; line-height: 1.35 !important; }
+body.portal-simple .logout { font-size: 13px !important; line-height: 1.35 !important; }
+body.portal-simple .topbar h1 { font-size: 24px !important; line-height: 1.25 !important; font-weight: 700 !important; }
+body.portal-simple .topbar p { font-size: 14px !important; line-height: 1.45 !important; }
+body.portal-simple .topbar .primary-btn { font-size: 14px !important; min-height: 42px; }
+body.portal-simple .stat-label { font-size: 12px !important; line-height: 1.35 !important; font-weight: 600 !important; }
+body.portal-simple .stat-card strong { font-size: 25px !important; line-height: 1.2 !important; }
+body.portal-simple .stat-note { font-size: 12px !important; line-height: 1.35 !important; }
+body.portal-simple .panel-head h2 { font-size: 16px !important; line-height: 1.3 !important; }
+body.portal-simple .panel-head p { font-size: 13px !important; line-height: 1.4 !important; }
+body.portal-simple .text-link,
+body.portal-simple .download-link { font-size: 13px !important; line-height: 1.35 !important; }
+body.portal-simple .primary-btn,
+body.portal-simple .secondary-btn,
+body.portal-simple .ghost-btn,
+body.portal-simple button { font-size: 13px !important; line-height: 1.35 !important; }
+body.portal-simple .table-wrap,
+body.portal-simple table { font-size: 13px !important; line-height: 1.4 !important; }
+body.portal-simple th { font-size: 12px !important; }
+body.portal-simple td { font-size: 13px !important; }
+
+/* A conventional office dashboard: one stats strip and plain action links. */
+body.portal-simple .stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  background: #fff !important;
+  border: 1px solid var(--simple-line) !important;
+  border-radius: 0 !important;
+  margin-bottom: 18px;
+}
+body.portal-simple .stats-grid .stat-card {
+  min-width: 0;
+  padding: 15px 17px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid #e5e8ed !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body.portal-simple .stats-grid .stat-card:last-child { border-right: 0 !important; }
+body.portal-simple .dashboard-grid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(340px, .9fr) !important;
+  align-items: start;
+  gap: 18px !important;
+  margin-top: 0 !important;
+}
+body.portal-simple .panel,
+body.portal-simple .history-panel {
+  border: 1px solid var(--simple-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body.portal-simple .panel-head {
+  padding: 14px 16px !important;
+  border-bottom: 1px solid #e5e8ed;
+}
+body.portal-simple .panel-head p { margin-bottom: 0; }
+body.portal-simple .quick-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 16px !important;
+}
+body.portal-simple .quick-panel .action-card {
+  display: flex !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 12px 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e8ed !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: left !important;
+}
+body.portal-simple .quick-panel .action-card:last-child { border-bottom: 0 !important; }
+body.portal-simple .quick-panel .action-card b { display: none !important; }
+body.portal-simple .quick-panel .action-card span {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  color: #253041 !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  white-space: normal !important;
+}
+body.portal-simple .quick-panel .action-card small {
+  display: block !important;
+  flex: 0 1 48% !important;
+  max-width: 48% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  color: var(--simple-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  text-align: right !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+body.portal-simple .quick-panel .action-card:hover {
+  background: #f8f9fb !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+body.portal-simple .empty-card {
+  margin: 0 16px 16px;
+  padding: 20px 14px !important;
+  border: 1px solid #e5e8ed !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #667085 !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+}
+@media (max-width: 1100px) {
+  body.portal-simple .dashboard-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: 760px) {
+  body.portal-simple .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.portal-simple .stats-grid .stat-card:nth-child(2) { border-right: 0 !important; }
+  body.portal-simple .stats-grid .stat-card:nth-child(-n+2) { border-bottom: 1px solid #e5e8ed !important; }
+  body.portal-simple .quick-panel .action-card { align-items: flex-start !important; flex-direction: column !important; }
+  body.portal-simple .quick-panel .action-card small { max-width: none !important; flex-basis: auto !important; text-align: left !important; }
+}
