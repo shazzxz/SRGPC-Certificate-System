@@ -4,11 +4,6 @@
 {% block subheading %}View your certificate requests and issued certificates.{% endblock %}
 {% block topaction %}<a href="{{ url_for('student_request_page') }}" class="primary-btn">Request Certificate</a>{% endblock %}
 {% block content %}
-<section class="student-welcome panel" aria-labelledby="student-welcome-title">
-  <div><span class="eyebrow">STUDENT PORTAL</span><h2 id="student-welcome-title">Your certificate journey</h2><p>Submit a request, track its progress, and download issued certificates from one place.</p></div>
-  <div class="student-identity"><b>{{ student.roll_number }}</b><span>{{ student.department }} · {{ student.academic_year }}</span></div>
-</section>
-
 <section class="stats-grid student-stats">
   <div class="stat-card"><span class="stat-label">My Certificates</span><strong>{{ all_count }}</strong><span class="stat-note">Issued to you</span></div>
   <div class="stat-card"><span class="stat-label">Pending Requests</span><strong>{{ request_counts['Pending'] }}</strong><span class="stat-note">Awaiting review</span></div>
