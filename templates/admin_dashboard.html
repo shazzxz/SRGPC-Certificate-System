@@ -4,11 +4,6 @@
 {% block subheading %}Manage student requests and issued certificates.{% endblock %}
 {% block topaction %}<a href="{{ url_for('admin_generate_page') }}" class="primary-btn">New Certificate</a>{% endblock %}
 {% block content %}
-<section class="admin-hero panel" aria-labelledby="hod-overview-title">
-  <div><span class="eyebrow">SRGPC · OFFICE OF ACADEMIC RECORDS</span><h2 id="hod-overview-title">What needs your attention today?</h2><p>Review student requests, monitor issued records, and keep the official certificate register accurate.</p><div class="institutional-meta"><span>Head of Department view</span><span>Academic Year {{ academic_year }}</span><span>Audit tracking enabled</span></div></div>
-  <div class="admin-hero-metrics"><div><b>{{ attention }}</b><span>Requests needing action</span></div><div><b>{{ under_review }}</b><span>Under review</span></div></div>
-</section>
-
 <section class="stats-grid" aria-label="Certificate office summary">
   <div class="stat-card"><span class="stat-label">Certificates Issued</span><strong>{{ total_certs }}</strong><span class="stat-note">Total issued</span></div>
   <div class="stat-card"><span class="stat-label">Issued Today</span><strong>{{ today }}</strong><span class="stat-note">Today</span></div>
