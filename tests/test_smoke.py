@@ -516,7 +516,7 @@ def test_certificate_layout_header_footer_clearance(app):
     assert "addRect(svg,qrX,475,96,96" not in preview
     assert "addQrTransparencyFilter" not in preview
     assert "filter:'url(#qr-transparent-bg)'" not in preview
-    assert "addImage(svg,qrUrl,qrX+14,485,68,68)" in preview
+    assert "addImage(svg,qrUrl,qrX+14,485,68,68,{'image-rendering':'pixelated'})" in preview
     assert "M80 544 L220 544" in preview
     renderer_source = (root / "certificate_renderer.py").read_text(encoding="utf-8")
     assert "c.line(80,52,220,52)" in renderer_source
@@ -862,7 +862,7 @@ def test_original_certificate_style_is_restored_and_preview_cache_is_fresh():
     renderer = (root / "certificate_renderer.py").read_text(encoding="utf-8")
 
     # Keep the original single-line footer, crest scale, and template art.
-    assert "filename='app.js', v='16'" in base_template
+    assert "filename='app.js', v='17'" in base_template
     assert "Protected footer panel" not in preview
     assert "addText(svg,'SRGPC',cx,125" in preview
     assert "addImage(svg,stage.dataset.logoUrl,cx-32,40,64,64)" in preview
