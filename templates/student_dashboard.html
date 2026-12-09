@@ -1,24 +1,19 @@
 {% extends 'base.html' %}
 {% block title %}Student Dashboard · SRGPC{% endblock %}
-{% block heading %}Welcome, {{ student.name }}{% endblock %}
-{% block subheading %}Your official requests, certificates and college achievement record in one place.{% endblock %}
-{% block topaction %}<a href="{{ url_for('student_request_page') }}" class="primary-btn">＋ Request Certificate</a>{% endblock %}
+{% block heading %}Student Dashboard{% endblock %}
+{% block subheading %}View your certificate requests and issued certificates.{% endblock %}
+{% block topaction %}<a href="{{ url_for('student_request_page') }}" class="primary-btn">Request Certificate</a>{% endblock %}
 {% block content %}
-<section class="student-welcome panel" aria-labelledby="student-welcome-title">
-  <div><span class="eyebrow">STUDENT PORTAL</span><h2 id="student-welcome-title">Your certificate journey</h2><p>Submit a request, track its progress, and download issued certificates from one place.</p></div>
-  <div class="student-identity"><b>{{ student.roll_number }}</b><span>{{ student.department }} · {{ student.academic_year }}</span></div>
-</section>
-
 <section class="stats-grid student-stats">
-  <div class="stat-card"><span class="stat-label">My Certificates</span><strong>{{ all_count }}</strong><span class="stat-note">Issued to your roll number</span></div>
-  <div class="stat-card"><span class="stat-label">Pending Requests</span><strong>{{ request_counts['Pending'] }}</strong><span class="stat-note">Waiting for admin review</span></div>
-  <div class="stat-card"><span class="stat-label">Under Review</span><strong>{{ request_counts['Under Review'] }}</strong><span class="stat-note">Currently being checked</span></div>
-  <div class="stat-card"><span class="stat-label">Unread Notices</span><strong>{{ unread }}</strong><span class="stat-note">Latest portal updates</span></div>
+  <div class="stat-card"><span class="stat-label">My Certificates</span><strong>{{ all_count }}</strong><span class="stat-note">Issued to you</span></div>
+  <div class="stat-card"><span class="stat-label">Pending Requests</span><strong>{{ request_counts['Pending'] }}</strong><span class="stat-note">Awaiting review</span></div>
+  <div class="stat-card"><span class="stat-label">Under Review</span><strong>{{ request_counts['Under Review'] }}</strong><span class="stat-note">Being reviewed</span></div>
+  <div class="stat-card"><span class="stat-label">Unread Notices</span><strong>{{ unread }}</strong><span class="stat-note">Unread updates</span></div>
 </section>
 
 <div class="dashboard-grid">
   <section class="panel">
-    <div class="panel-head"><div><h2>My Requests</h2><p>Follow every request from submission to completion.</p></div><a class="text-link" href="{{ url_for('student_request_page') }}">View all →</a></div>
+    <div class="panel-head"><div><h2>My Requests</h2><p>View the status of your requests.</p></div><a class="text-link" href="{{ url_for('student_request_page') }}">View all</a></div>
     <div class="workflow-list">
       {% for r in requests[:5] %}
       <a class="workflow-row" href="{{ url_for('student_request_detail',request_id=r.id) }}">
@@ -30,7 +25,7 @@
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>Notifications</h2><p>Approvals, review updates and certificate delivery.</p></div>{% if unread %}<a class="text-link" href="{{ url_for('student_notifications_read') }}">Mark all read →</a>{% endif %}</div>
+    <div class="panel-head"><div><h2>Notifications</h2><p>Updates about your requests and certificates.</p></div>{% if unread %}<a class="text-link" href="{{ url_for('student_notifications_read') }}">Mark all read →</a>{% endif %}</div>
     <div class="notification-list">
       {% for n in notifications %}
       <a class="notification-row {% if not n.is_read %}unread{% endif %}" href="{{ url_for('student_notification_read',notification_id=n.id) }}">
@@ -42,7 +37,7 @@
 </div>
 
 <section class="panel">
-  <div class="panel-head"><div><h2>Certificate Wallet</h2><p>Your verified achievement record.</p></div><a class="text-link" href="{{ url_for('student_certificates') }}">Open wallet →</a></div>
+  <div class="panel-head"><div><h2>My Certificates</h2><p>Certificates issued to your account.</p></div><a class="text-link" href="{{ url_for('student_certificates') }}">View all</a></div>
   <div class="student-wallet-grid">
     {% for item in certs[:6] %}
     <article class="certificate-card">

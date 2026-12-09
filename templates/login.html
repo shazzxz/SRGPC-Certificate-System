@@ -15,8 +15,9 @@
 .glass-auth .auth-card{max-width:500px;width:100%;box-sizing:border-box}
 .login-mode-note{margin-top:10px;font-size:13px;color:#334155;text-align:center;line-height:1.5}
 </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='simple-ui.css', v='1') }}">
 </head>
-<body class="auth-body glass-auth">
+<body class="auth-body glass-auth portal-simple">
 <a class="skip-link" href="#login-main">Skip to login form</a>
 <main class="auth-shell" id="login-main" tabindex="-1">
   <div class="auth-card">
@@ -26,9 +27,8 @@
     </div>
 
     <div class="auth-title">
-      <span>WELCOME</span>
-      <h1>Login to your portal</h1>
-      <p>Choose how you want to access the SRGPC system.</p>
+      <h1>Sign in</h1>
+      <p>Select your account type and enter your login details.</p>
     </div>
 
     {% with messages=get_flashed_messages(with_categories=true) %}
@@ -55,7 +55,7 @@
           Password
           <input name="password" id="loginPassword" type="password" required placeholder="Enter password">
         </label>
-        <button class="primary-btn" id="loginSubmit" type="submit">Login →</button>
+        <button class="primary-btn" id="loginSubmit" type="submit">Sign in</button>
         <a href="{{ url_for('google_login') }}" id="googleSignIn" class="primary-btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;background:#fff;color:#172033;border:1px solid #d6dbe4">
           Continue with Google
         </a>
@@ -71,7 +71,7 @@
           Admin password
           <input name="password" id="adminPassword" type="password" placeholder="Admin password">
         </label>
-        <button class="primary-btn" id="adminLoginSubmit" type="submit">Login as Admin →</button>
+        <button class="primary-btn" id="adminLoginSubmit" type="submit">Sign in</button>
        </div>
     </form>
 
