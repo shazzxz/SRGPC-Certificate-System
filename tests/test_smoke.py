@@ -66,6 +66,43 @@ def test_admin_login_with_csrf(app):
     assert response.headers["Location"].endswith("/admin")
 
 
+def test_admin_interface_keeps_only_core_request_navigation(app):
+    _, client = app
+    login_page = client.get("/")
+    token = csrf(login_page.get_data(as_text=True))
+    login = client.post(
+        "/login",
+        data={"role": "admin", "username": "ADMIN", "password": "0000", "_csrf_token": token},
+        follow_redirects=False,
+    )
+    assert login.status_code == 302
+
+    dashboard = client.get("/admin")
+    assert dashboard.status_code == 200
+    dashboard_html = dashboard.get_data(as_text=True)
+    assert "Generate Certificate" in dashboard_html
+    assert "Requests" in dashboard_html
+    assert "Certificates" in dashboard_html
+    assert "Verify" in dashboard_html
+    assert "Reports" not in dashboard_html
+    assert 'href="/admin/analytics"' not in dashboard_html
+
+    analytics = client.get("/admin/analytics", follow_redirects=False)
+    assert analytics.status_code == 302
+    assert analytics.headers["Location"].endswith("/admin")
+
+    requests_page = client.get("/admin/requests")
+    assert requests_page.status_code == 200
+    requests_html = requests_page.get_data(as_text=True)
+    assert 'name="q"' in requests_html
+    assert "Pending" in requests_html
+    assert "Under Review" in requests_html
+    for field in ("department", "programme", "semester", "from_date", "to_date"):
+        assert f'name="{field}"' not in requests_html
+    assert "Export CSV" not in requests_html
+    assert "Export PDF" not in requests_html
+
+
 def test_security_headers(app):
     _, client = app
     response = client.get("/")

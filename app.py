@@ -2123,37 +2123,41 @@ def admin_student_delete(student_id):
 def admin_requests():
     ctx = admin_base_context("requests")
     status = clean(request.args.get("status"), 40) or "All"
-    department = clean(request.args.get("department"), 60)
-    programme = clean(request.args.get("programme"), 60)
-    semester = clean(request.args.get("semester"), 10)
+    if status != "All" and status not in REQUEST_STATUSES:
+        status = "All"
     query = clean(request.args.get("q"), 100)
-    from_date = clean(request.args.get("from_date"), 10)
-    to_date = clean(request.args.get("to_date"), 10)
     where = []
     params = []
     if status in REQUEST_STATUSES:
-        where.append("r.status=?"); params.append(status)
+        where.append("r.status=?")
+        params.append(status)
     if query:
-        like=f"%{query}%"
-        where.append("(LOWER(r.name) LIKE LOWER(?) OR LOWER(r.roll_number) LIKE LOWER(?) OR LOWER(s.gmail) LIKE LOWER(?) OR LOWER(r.activity) LIKE LOWER(?) OR LOWER(r.request_type) LIKE LOWER(?))")
-        params.extend([like,like,like,like,like])
-    if department in DEPARTMENTS:
-        where.append("r.department=?"); params.append(department)
-    if programme in PROGRAMMES:
-        where.append("r.programme=?"); params.append(programme)
-    if semester in SEMESTERS:
-        where.append("r.semester=?"); params.append(semester)
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", from_date):
-        where.append("substr(r.created_at,1,10)>=?"); params.append(from_date)
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", to_date):
-        where.append("substr(r.created_at,1,10)<=?"); params.append(to_date)
-    sql="""SELECT r.*, s.username, s.gmail, s.mobile, s.name student_name, s.roll_number student_roll
-           FROM certificate_requests r JOIN students s ON s.id=r.student_id"""
-    if where: sql += " WHERE " + " AND ".join(where)
+        like = f"%{query}%"
+        where.append(
+            "(LOWER(s.name) LIKE LOWER(?) OR LOWER(r.name) LIKE LOWER(?) "
+            "OR LOWER(s.roll_number) LIKE LOWER(?) OR LOWER(r.roll_number) LIKE LOWER(?) "
+            "OR LOWER(s.gmail) LIKE LOWER(?) OR LOWER(s.mobile) LIKE LOWER(?) "
+            "OR LOWER(r.note) LIKE LOWER(?) OR LOWER(r.activity) LIKE LOWER(?) "
+            "OR LOWER(r.request_type) LIKE LOWER(?))"
+        )
+        params.extend([like] * 9)
+    sql = """SELECT r.*, s.username, s.gmail, s.name AS student_name,
+                    s.roll_number AS student_roll
+             FROM certificate_requests r
+             JOIN students s ON s.id=r.student_id"""
+    if where:
+        sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY r.id DESC"
     with get_db() as db:
-        rows=db.execute(sql,tuple(params)).fetchall()
-    return render_template("admin_requests.html", **ctx, requests=rows, status=status, query=query, department=department, programme=programme, semester=semester, from_date=from_date, to_date=to_date, departments=DEPARTMENTS, programmes=PROGRAMMES, semesters=SEMESTERS, request_statuses=REQUEST_STATUSES, default_template=setting("default_template","classic"), default_font=setting("default_font","Helvetica"), templates=TEMPLATES)
+        rows = db.execute(sql, tuple(params)).fetchall()
+    return render_template(
+        "admin_requests.html",
+        **ctx,
+        requests=rows,
+        status=status,
+        query=query,
+        request_statuses=REQUEST_STATUSES,
+    )
 
 
 @app.get("/admin/request/<int:request_id>")
@@ -2591,69 +2595,9 @@ def _send_pdf(filename, title, columns, rows):
 @app.get("/admin/analytics")
 @admin_permission("analytics")
 def admin_analytics():
-    ctx = admin_base_context("analytics")
-    with get_db() as db:
-        students = db.execute("SELECT COUNT(*) AS count FROM students").fetchone()["count"]
-        certificates = db.execute("SELECT COUNT(*) AS count FROM certificates").fetchone()["count"]
-        analytics_valid = db.execute("SELECT COUNT(*) AS count FROM certificates WHERE status='Valid'").fetchone()["count"]
-        requests = db.execute("SELECT COUNT(*) AS count FROM certificate_requests").fetchone()["count"]
-
-        def bucket(sql, key):
-            rows = db.execute(sql).fetchall()
-            data = [{"label": (row[key] or "Unknown"), "count": int(row["count"])} for row in rows]
-            maximum = max([item["count"] for item in data] or [1])
-            for item in data:
-                item["width"] = round(item["count"] / maximum * 100)
-            return data
-
-        by_department = bucket(
-            "SELECT COALESCE(NULLIF(department,''),'Unknown') AS department, COUNT(*) AS count "
-            "FROM certificates GROUP BY COALESCE(NULLIF(department,''),'Unknown') ORDER BY count DESC",
-            "department",
-        )
-        by_programme = bucket(
-            "SELECT COALESCE(NULLIF(programme,''),'Unknown') AS programme, COUNT(*) AS count "
-            "FROM certificates GROUP BY COALESCE(NULLIF(programme,''),'Unknown') ORDER BY count DESC",
-            "programme",
-        )
-        by_type = bucket(
-            "SELECT COALESCE(NULLIF(certificate_type,''),'Unknown') AS certificate_type, COUNT(*) AS count "
-            "FROM certificates GROUP BY COALESCE(NULLIF(certificate_type,''),'Unknown') ORDER BY count DESC",
-            "certificate_type",
-        )
-        request_status = bucket(
-            "SELECT COALESCE(NULLIF(status,''),'Unknown') AS status, COUNT(*) AS count "
-            "FROM certificate_requests GROUP BY COALESCE(NULLIF(status,''),'Unknown') ORDER BY count DESC",
-            "status",
-        )
-        monthly_rows = db.execute(
-            "SELECT substr(created_at,1,7) AS month, COUNT(*) AS count "
-            "FROM certificates GROUP BY substr(created_at,1,7) ORDER BY month DESC LIMIT 12"
-        ).fetchall()
-        monthly = [{"label": row["month"], "count": int(row["count"])} for row in reversed(monthly_rows)]
-        maximum = max([item["count"] for item in monthly] or [1])
-        for item in monthly:
-            item["width"] = round(item["count"] / maximum * 100)
-
-        audit_rows = db.execute(
-            "SELECT created_at, actor_name, actor_role, action, entity_type, entity_id, details "
-            "FROM audit_logs ORDER BY id DESC LIMIT 30"
-        ).fetchall()
-
-    return render_template(
-        "admin_analytics.html",
-        **ctx,
-        students=students,
-        certificates=certificates,
-        analytics_valid=analytics_valid,
-        requests=requests,
-        by_department=by_department,
-        by_programme=by_programme,
-        by_type=by_type,
-        request_status=request_status,
-        monthly=monthly,
-        audit_rows=audit_rows,
-    )
+    # Kept as a compatibility route, but the analytics page is no longer part
+    # of the day-to-day certificate office workflow.
+    return redirect(url_for("admin_dashboard"))
 
 
 @app.get("/admin/reports/certificates")

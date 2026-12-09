@@ -1,59 +1,60 @@
 {% extends 'base.html' %}
 {% block title %}Certificate Requests · SRGPC{% endblock %}
 {% block heading %}Certificate Requests{% endblock %}
-{% block subheading %}Review student submissions and update their status. Generate certificates for approved requests.{% endblock %}
+{% block subheading %}Review and issue certificates requested by students.{% endblock %}
 {% block content %}
-<section class="stats-grid request-stats">
-  <div class="stat-card"><span class="stat-label">Pending</span><strong>{{ requests|selectattr('status','equalto','Pending')|list|length }}</strong><span class="stat-note">Needs review</span></div>
-  <div class="stat-card"><span class="stat-label">Under Review</span><strong>{{ requests|selectattr('status','equalto','Under Review')|list|length }}</strong><span class="stat-note">Being checked</span></div>
-  <div class="stat-card"><span class="stat-label">Generated</span><strong>{{ requests|selectattr('status','equalto','Generated')|list|length }}</strong><span class="stat-note">Completed</span></div>
-  <div class="stat-card"><span class="stat-label">Rejected</span><strong>{{ requests|selectattr('status','equalto','Rejected')|list|length }}</strong><span class="stat-note">Needs correction</span></div>
-</section>
-<section class="panel history-panel">
-  <div class="panel-head"><div><h2>Request Queue</h2><p>Filter requests by status, student and academic details.</p></div></div>
-  <div class="filter-tabs">
-    {% for s in ['All','Pending','Under Review','Generated','Rejected'] %}<a href="{{ url_for('admin_requests',status=s,q=query,department=department,programme=programme,semester=semester,from_date=from_date,to_date=to_date) }}" class="filter-tab {% if status==s %}active{% endif %}">{{ s }}</a>{% endfor %}
+<section class="panel request-queue-panel">
+  <div class="panel-head">
+    <div><h2>Requests</h2></div>
   </div>
-  <form class="search-bar academic-filter-bar" method="get"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+  <nav class="request-status-tabs" aria-label="Filter requests by status">
+    {% for s in ['All','Pending','Under Review','Generated','Rejected'] %}
+      <a href="{{ url_for('admin_requests',status=s,q=query) }}"
+         class="request-status-tab {% if status==s %}active{% endif %}"
+         {% if status==s %}aria-current="page"{% endif %}>{{ s }}</a>
+    {% endfor %}
+  </nav>
+
+  <form class="request-search" method="get" role="search">
     <input type="hidden" name="status" value="{{ status }}">
-    <input name="q" value="{{ query }}" placeholder="Search student, roll, activity or request type">
-    <select name="department"><option value="">Department</option>{% for item in departments %}<option value="{{ item }}" {% if department==item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
-    <select name="programme"><option value="">Programme</option>{% for item in programmes %}<option value="{{ item }}" {% if programme==item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
-    <select name="semester"><option value="">Semester</option>{% for item in semesters %}<option value="{{ item }}" {% if semester==item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
-    <label class="date-filter">From <input type="date" name="from_date" value="{{ from_date }}"></label>
-    <label class="date-filter">To <input type="date" name="to_date" value="{{ to_date }}"></label>
-    <button class="secondary-btn" type="submit">Filter</button>
-    {% if query or department or programme or semester or from_date or to_date %}<a class="clear-link" href="{{ url_for('admin_requests',status=status) }}">Clear</a>{% endif %}
+    <input name="q" value="{{ query }}" placeholder="Search by student name, roll number or request" aria-label="Search requests">
+    <button class="secondary-btn" type="submit">Search</button>
+    {% if query %}<a class="clear-link" href="{{ url_for('admin_requests',status=status) }}">Clear</a>{% endif %}
   </form>
-  <div class="report-actions">
-    <a class="secondary-btn inline-btn" href="{{ url_for('admin_report_requests',format='csv',status=status,q=query,department=department,programme=programme,semester=semester,from_date=from_date,to_date=to_date) }}">Export CSV</a>
-    <a class="secondary-btn inline-btn" href="{{ url_for('admin_report_requests',format='pdf',status=status,q=query,department=department,programme=programme,semester=semester,from_date=from_date,to_date=to_date) }}">Export PDF</a>
-  </div>
+
   <div class="request-cards">
     {% for r in requests %}
     <article class="request-card">
       <div class="request-card-head">
-        <div><span class="status-chip status-{{ r.status|lower|replace(' ','-') }}">{{ r.status }}</span><h3>{{ r.student_name or r.name }}</h3><p>{{ r.student_roll or r.roll_number }} · {{ r.gmail }} · {{ r.mobile }}</p></div>
-        <small>{{ r.created_at }}</small>
+        <div>
+          <h3>{{ r.student_name or r.name }}</h3>
+          <p>{{ r.student_roll or r.roll_number }}{% if r.gmail %} · {{ r.gmail }}{% endif %}</p>
+        </div>
+        <span class="status-chip status-{{ r.status|lower|replace(' ','-') }}">{{ r.status }}</span>
       </div>
+
       {% if r.activity == 'Student request' %}
-        <div class="request-message-card"><span>Student's request</span><p>{{ r.note }}</p></div>
+        <p class="request-summary">{{ r.note or 'Certificate requested by student.' }}</p>
       {% else %}
-        <div class="request-details"><div><span>Certificate Type</span><b>{{ r.request_type }}</b></div><div><span>Activity</span><b>{{ r.activity }}</b></div><div><span>Achievement</span><b>{{ r.position }}</b></div></div>
-        {% if r.note %}<div class="request-note"><span>Student note</span>{{ r.note }}</div>{% endif %}
+        <p class="request-summary"><strong>{{ r.request_type }}</strong>{% if r.activity %} · {{ r.activity }}{% endif %}{% if r.position %} · {{ r.position }}{% endif %}</p>
+        {% if r.note %}<p class="request-summary request-note-text">{{ r.note }}</p>{% endif %}
       {% endif %}
-      {% if r.admin_note %}<div class="rejected-note"><b>Admin note:</b> {{ r.admin_note }}</div>{% endif %}
-      <div class="request-actions">
+
+      <div class="request-card-footer">
+        <small>{{ r.created_at }}</small>
         {% if r.status in ['Pending','Under Review'] %}
-        <a class="primary-btn inline-btn" href="{{ url_for('admin_request_detail',request_id=r.id) }}">Review &amp; issue certificate →</a>
+          <a class="request-action-link" href="{{ url_for('admin_request_detail',request_id=r.id) }}">Review request</a>
         {% elif r.certificate_id %}
-        <a class="primary-btn inline-btn" href="{{ url_for('admin_certificate_detail',certificate_id=r.certificate_id) }}">Open issued certificate →</a>
+          <a class="request-action-link" href="{{ url_for('admin_certificate_detail',certificate_id=r.certificate_id) }}">Open certificate</a>
         {% else %}
-        <a class="secondary-btn inline-btn" href="{{ url_for('admin_request_detail',request_id=r.id) }}">View request</a>
+          <a class="request-action-link" href="{{ url_for('admin_request_detail',request_id=r.id) }}">View request</a>
         {% endif %}
       </div>
     </article>
-    {% else %}<div class="empty-card">No certificate requests in this filter.</div>{% endfor %}
+    {% else %}
+      <div class="empty-card request-empty">No requests found.</div>
+    {% endfor %}
   </div>
 </section>
 {% endblock %}
