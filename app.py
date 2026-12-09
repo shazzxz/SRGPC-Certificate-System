@@ -837,7 +837,7 @@ def render_certificate(target, info, verification_url=None):
         logo_path=LOGO_PATH,
         teacher_sig=current_signature_path('teacher'),
         principal_sig=current_signature_path('principal'),
-        show_qr=setting('show_qr', '1') == '1',
+        show_qr=info.get("show_qr", setting("show_qr", "1") == "1"),
     )
     if isinstance(target, (str, Path)):
         try:
@@ -1698,28 +1698,24 @@ def admin_dashboard():
         audit_rows = [dict(row) for row in db.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8").fetchall()]
         for row in audit_rows:
             row["display_time"] = format_audit_timestamp(row.get("created_at"))
-    return render_template("admin_dashboard.html", **ctx, certs=certs, requests=requests, audit_rows=audit_rows, templates=TEMPLATES, academic_year=setting("default_academic_year", current_academic_year()))
+    return render_template("admin_dashboard.html", **ctx, certs=certs, requests=requests, audit_rows=audit_rows)
 
 
 @app.get("/admin/generate")
 @admin_permission("generate")
 def admin_generate_page():
     ctx = admin_base_context("generate")
-    with get_db() as db:
-        order_sql = "SELECT name, roll_number FROM students ORDER BY LOWER(name)" if DATABASE_URL else "SELECT name, roll_number FROM students ORDER BY name COLLATE NOCASE"
-        students = db.execute(order_sql).fetchall()
     return render_template(
         "admin_generate.html",
         **ctx,
         templates=TEMPLATES,
-        font_options=FONT_OPTIONS,
         request_types=REQUEST_TYPES,
         academic_year=setting("default_academic_year", current_academic_year()),
         default_template=setting("default_template", "classic"),
         default_font=setting("default_font", "Helvetica"),
+        show_qr=setting("show_qr", "1") == "1",
         teacher_sig=bool(current_signature_path("teacher")),
         principal_sig=bool(current_signature_path("principal")),
-        students=students,
     )
 
 
@@ -1738,7 +1734,8 @@ def admin_generate():
         "programme": "",
         "semester": "",
         "template": allowed_template(request.form.get("template")),
-        "font_family": allowed_font(request.form.get("font_family")),
+        "font_family": allowed_font(request.form.get("font_family") or setting("default_font", "Helvetica")),
+        "show_qr": request.form.get("show_qr") == "1",
     }
     if not all([info["name"], info["roll_number"], info["activity"], info["position"]]):
         flash("Fill in name, roll number, activity and position before generating.", "error")

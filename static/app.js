@@ -133,17 +133,18 @@ function renderLiveCertificate(){
   addText(svg,'SRGPC-PREVIEW',footer.idX,footerY,{font:ff,size:10,fill:t.ink,length:footer.idW,minSize:8.6});
 
   const qrX=706;
-  addRect(svg,qrX,475,96,96,{fill:'#fff',stroke:t.accent,'stroke-width':0.8,rx:8});
-  addImage(svg,stage.dataset.qrUrl,qrX+14,485,68,68);
-  addText(svg,'SCAN TO VERIFY',qrX+48,563,{font:ff,size:7.4,weight:700,fill:t.accent,length:86,minSize:6.4});
+  if(document.getElementById('showQr')?.checked !== false){
+    addRect(svg,qrX,475,96,96,{fill:'#fff',stroke:t.accent,'stroke-width':0.8,rx:8});
+    addImage(svg,stage.dataset.qrUrl,qrX+14,485,68,68);
+    addText(svg,'SCAN TO VERIFY',qrX+48,563,{font:ff,size:7.4,weight:700,fill:t.accent,length:86,minSize:6.4});
+  }
 }
 let activePreviewTemplate='classic';let previewFrameTimer=null;
 function bindCertificateLivePreview(){
   const form=document.getElementById('certForm');const stage=document.getElementById('certificateLivePreview');if(!form||!stage)return;
-  const ids=['name','roll','activity','position','certificate_type','academic_year','font_family','templateSelect'];
+  const ids=['name','roll','activity','position','certificate_type','academic_year','font_family','templateSelect','showQr'];
   const refresh=()=>{cancelAnimationFrame(previewFrameTimer);previewFrameTimer=requestAnimationFrame(renderLiveCertificate);};
   ids.forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('input',refresh);el.addEventListener('change',refresh);}});
-  document.querySelectorAll('.template-option').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.template-option').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');const select=document.getElementById('templateSelect');if(select){select.value=btn.dataset.template;select.dispatchEvent(new Event('change',{bubbles:true}));}}));
   renderLiveCertificate();
 }
 function setupSignatureCanvas(kind){const c=document.getElementById('canvas-'+kind);if(!c)return;const ctx=c.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0f172a';let drawing=false;function pos(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*(c.width/r.width),y:(e.clientY-r.top)*(c.height/r.height)}}function start(e){e.preventDefault();drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);liveSignature(kind,c.toDataURL('image/png'));}function move(e){if(!drawing)return;e.preventDefault();const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();liveSignature(kind,c.toDataURL('image/png'));}function end(){drawing=false;}c.addEventListener('pointerdown',start);c.addEventListener('pointermove',move);window.addEventListener('pointerup',end);}

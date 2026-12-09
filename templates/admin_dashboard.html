@@ -1,51 +1,68 @@
 {% extends 'base.html' %}
 {% block title %}HOD Dashboard · SRGPC{% endblock %}
 {% block heading %}HOD Dashboard{% endblock %}
-{% block subheading %}Manage student requests and issued certificates.{% endblock %}
-{% block topaction %}<a href="{{ url_for('admin_generate_page') }}" class="primary-btn">New Certificate</a>{% endblock %}
+{% block subheading %}Certificate requests and recently issued records.{% endblock %}
+{% block topaction %}<a href="{{ url_for('admin_generate_page') }}" class="primary-btn inline-btn">Generate Certificate</a>{% endblock %}
 {% block content %}
-<section class="stats-grid" aria-label="Certificate office summary">
-  <div class="stat-card"><span class="stat-label">Certificates Issued</span><strong>{{ total_certs }}</strong><span class="stat-note">Total issued</span></div>
-  <div class="stat-card"><span class="stat-label">Issued Today</span><strong>{{ today }}</strong><span class="stat-note">Today</span></div>
-  <div class="stat-card"><span class="stat-label">Registered Students</span><strong>{{ total_students }}</strong><span class="stat-note">Registered accounts</span></div>
-  <div class="stat-card"><span class="stat-label">Valid Certificates</span><strong>{{ valid }}</strong><span class="stat-note">Valid</span></div>
-</section>
-
-<div class="dashboard-grid" aria-label="HOD work queue and office actions">
-  <section class="panel">
-    <div class="panel-head"><div><h2>Pending Requests</h2><p>Requests waiting for review or issue.</p></div><a class="text-link" href="{{ url_for('admin_requests',status='All') }}">View all</a></div>
-    <div class="request-list">
-      {% for r in requests if r.status in ['Pending','Under Review'] %}
-      <a class="request-row dashboard-request-row" href="{{ url_for('admin_request_detail',request_id=r.id) }}">
-        <div><strong>{{ r.student_name or r.name }}</strong><span>{{ r.student_roll or r.roll_number }} · {{ r.request_type }} · {{ r.activity }}</span><small>{{ r.created_at }}</small></div>
-        <span class="status-chip status-{{ r.status|lower|replace(' ','-') }}">{{ r.status }}</span>
-      </a>
-      {% else %}<div class="empty-card">No requests currently need attention.</div>{% endfor %}
-    </div>
-  </section>
-  <section class="panel quick-panel">
-    <div class="panel-head"><div><h2>Quick Actions</h2><p>Common office tasks.</p></div></div>
-    <div class="quick-actions">
-      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_requests',status='Pending') }}"><span>Review Requests</span><small>{{ pending }} pending</small></a>{% endif %}
-      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_generate_page') }}"><span>Generate Certificate</span></a>{% endif %}
-      <a class="action-card" href="{{ url_for('admin_certificates') }}"><span>Certificate Archive</span></a>
-      <a class="action-card" href="{{ url_for('admin_verify_page') }}"><span>Verify Certificate</span></a>
-      {% if session.get('admin_role')!='verifier' %}<a class="action-card" href="{{ url_for('admin_templates') }}"><span>Certificate Templates</span></a>{% endif %}
-      <a class="action-card" href="{{ url_for('admin_analytics') }}"><span>Reports and Audit</span></a>
-    </div>  </section>
-</div>
-
-<section class="panel history-panel">
-  <div class="panel-head"><div><h2>Recent Certificates</h2><p>Most recently issued certificates.</p></div><a class="text-link" href="{{ url_for('admin_certificates') }}">View all</a></div>
-  <div class="table-wrap"><table><thead><tr><th>Student</th><th>Type</th><th>Achievement</th><th>Status</th><th>Certificate ID</th><th></th></tr></thead><tbody>
-  {% for item in certs %}
-  <tr><td><strong>{{ item.name }}</strong><small>{{ item.roll_number }} · {{ item.academic_year }}</small></td><td>{{ item.certificate_type }}</td><td>{{ item.position }} · {{ item.activity }}</td><td><span class="status-chip status-{{ item.status|lower }}">{{ item.status }}</span></td><td><code>{{ item.certificate_id }}</code></td><td><a class="download-link" href="{{ url_for('admin_certificate_detail',certificate_id=item.certificate_id) }}">Details →</a></td></tr>
-  {% else %}<tr><td colspan="6" class="empty">No certificates generated yet.</td></tr>{% endfor %}
-  </tbody></table></div>
+<section class="stats-grid" aria-label="Certificate summary">
+  <div class="stat-card"><span class="stat-label">Total Certificates</span><strong>{{ total_certs }}</strong><span class="stat-note">All issued records</span></div>
+  <div class="stat-card"><span class="stat-label">Needs Review</span><strong>{{ attention }}</strong><span class="stat-note">Pending or under review</span></div>
+  <div class="stat-card"><span class="stat-label">Issued Today</span><strong>{{ today }}</strong><span class="stat-note">Certificates created today</span></div>
+  <div class="stat-card"><span class="stat-label">Valid Certificates</span><strong>{{ valid }}</strong><span class="stat-note">Currently valid</span></div>
 </section>
 
 <section class="panel history-panel">
-  <div class="panel-head"><div><h2>Recent Activity</h2><p>Latest changes made in the portal.</p></div><a class="text-link" href="{{ url_for('admin_audit') }}">View all</a></div>
+  <div class="panel-head">
+    <div><h2>Pending Requests</h2><p>Requests waiting for review or certificate issuance.</p></div>
+    <a class="text-link" href="{{ url_for('admin_requests',status='All') }}">View requests</a>
+  </div>
+  <div class="request-list">
+    {% for r in requests if r.status in ['Pending','Under Review'] %}
+    <a class="request-row dashboard-request-row" href="{{ url_for('admin_request_detail',request_id=r.id) }}">
+      <div>
+        <strong>{{ r.student_name or r.name }}</strong>
+        <span>{{ r.student_roll or r.roll_number }} · {{ r.request_type }}{% if r.activity and r.activity != 'Student request' %} · {{ r.activity }}{% endif %}</span>
+        <small>{{ r.created_at }}</small>
+      </div>
+      <span class="status-chip status-{{ r.status|lower|replace(' ','-') }}">{{ r.status }}</span>
+    </a>
+    {% else %}
+    <div class="empty-card">No requests need attention.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel history-panel">
+  <div class="panel-head">
+    <div><h2>Recent Certificates</h2><p>Latest certificates issued by the office.</p></div>
+    <a class="text-link" href="{{ url_for('admin_certificates') }}">View archive</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Type</th><th>Achievement</th><th>Status</th><th>Certificate ID</th><th></th></tr></thead>
+      <tbody>
+      {% for item in certs %}
+        <tr>
+          <td><strong>{{ item.name }}</strong><small>{{ item.roll_number }} · {{ item.academic_year }}</small></td>
+          <td>{{ item.certificate_type }}</td>
+          <td>{{ item.position }} · {{ item.activity }}</td>
+          <td><span class="status-chip status-{{ item.status|lower }}">{{ item.status }}</span></td>
+          <td><code>{{ item.certificate_id }}</code></td>
+          <td><a class="download-link" href="{{ url_for('admin_certificate_detail',certificate_id=item.certificate_id) }}">Details</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No certificates generated yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel history-panel">
+  <div class="panel-head">
+    <div><h2>Recent Activity</h2><p>Latest changes recorded in the portal.</p></div>
+    <a class="text-link" href="{{ url_for('admin_audit') }}">View audit log</a>
+  </div>
   <div class="activity-list">
     {% for row in audit_rows[:6] %}
       {% set is_login = row.action|lower in ['login', 'admin google login'] %}
@@ -58,7 +75,9 @@
         </div>
         <time class="activity-time" datetime="{{ row.created_at }}">{{ row.display_time or row.created_at }}</time>
       </div>
-    {% else %}<div class="empty-card">No activity recorded yet.</div>{% endfor %}
+    {% else %}
+      <div class="empty-card">No activity recorded yet.</div>
+    {% endfor %}
   </div>
 </section>
 {% endblock %}
