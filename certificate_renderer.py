@@ -312,18 +312,6 @@ def draw_footer(c: canvas.Canvas, info: dict, verification_url: Optional[str], f
             QR_SIZE,
             foreground=theme["ink"],
         )
-        draw_fit_centered(
-            c,
-            "SCAN TO VERIFY",
-            font["bold"],
-            QR_BOX_X + QR_BOX / 2,
-            QR_BOX_Y + 8,
-            QR_BOX - 10,
-            7.4,
-            6.4,
-            colors.HexColor(theme["accent"]),
-            0.2,
-        )
 
 
 def draw_frame(c: canvas.Canvas, tpl: str, theme: dict):

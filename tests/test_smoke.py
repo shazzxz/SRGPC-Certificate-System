@@ -570,6 +570,8 @@ def test_qr_preview_toggle_and_certificate_qr_background_are_transparent(app):
 
     # Both certificate themes use separate transparent QR assets; no tile/filter.
     assert "addQrTransparencyFilter" not in preview
+    assert "SCAN TO VERIFY" not in preview
+    assert "SCAN TO VERIFY" not in renderer_source
     assert "data-qr-light-url=" in generator
     assert "stage.dataset.qrLightUrl" in preview
     assert "addRect(svg,qrX,475,96,96" not in preview
@@ -862,7 +864,7 @@ def test_original_certificate_style_is_restored_and_preview_cache_is_fresh():
     renderer = (root / "certificate_renderer.py").read_text(encoding="utf-8")
 
     # Keep the original single-line footer, crest scale, and template art.
-    assert "filename='app.js', v='17'" in base_template
+    assert "filename='app.js', v='18'" in base_template
     assert "Protected footer panel" not in preview
     assert "addText(svg,'SRGPC',cx,125" in preview
     assert "addImage(svg,stage.dataset.logoUrl,cx-32,40,64,64)" in preview
