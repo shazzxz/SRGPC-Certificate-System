@@ -750,6 +750,14 @@ def allowed_font(value):
 def is_unique_violation(exc):
     return isinstance(exc, sqlite3.IntegrityError) or getattr(exc, "sqlstate", None) == "23505"
 
+def format_audit_timestamp(value):
+    """Format an ISO audit timestamp without changing the stored value."""
+    try:
+        return datetime.fromisoformat(str(value)).strftime("%d %b %Y · %H:%M")
+    except (TypeError, ValueError):
+        return str(value or "")
+
+
 def audit(action, entity_type="", entity_id="", details=""):
     actor_role = session.get("admin_role", session.get("role", "system"))
     actor_name = session.get("username", "system")
@@ -1353,7 +1361,7 @@ def google_native_login():
                 admin_id=None,
                 admin_source_student_id=student["id"],
             )
-            audit("Admin Google login", "admin", student["username"], f"Student admin role: {session['admin_role']}")
+            audit("Admin Google login", details=f"Student admin role: {session['admin_role']}")
             return jsonify({"ok": True, "redirect_url": url_for("admin_dashboard")})
 
         begin_session(role="student", student_id=student["id"], username=student["username"])
@@ -1466,7 +1474,7 @@ def google_callback():
                 flash("This student account does not have admin access. Ask the superadmin to grant it first.", "error")
                 return redirect(url_for("login"))
             begin_session(role="admin", username=student["username"], admin_role="admin", admin_id=None, admin_source_student_id=student["id"])
-            audit("Admin Google login", "admin", student["username"], f"Student admin role: {session['admin_role']}")
+            audit("Admin Google login", details=f"Student admin role: {session['admin_role']}")
             return redirect(url_for("admin_dashboard"))
         begin_session(role="student", student_id=student["id"], username=student["username"])
         return redirect(url_for("student_dashboard"))
@@ -1542,7 +1550,7 @@ def do_login():
     if role == "admin":
         if username.casefold() == ADMIN_USERNAME.casefold() and password == ADMIN_PASSWORD:
             begin_session(role="admin", username=ADMIN_USERNAME, admin_role="superadmin")
-            audit("Login", "admin", ADMIN_USERNAME, "Master admin login")
+            audit("Login", details="Primary administrator sign-in")
             return redirect(url_for("admin_dashboard"))
         with get_db() as db:
             admin = db.execute("SELECT * FROM admin_users WHERE username = ? AND active=1", (username,)).fetchone()
@@ -1550,7 +1558,7 @@ def do_login():
             flash("Invalid admin username or password.", "error")
             return redirect(url_for("login"))
         begin_session(role="admin", username=admin["username"], admin_role=admin["role"], admin_id=admin["id"])
-        audit("Login", "admin", admin["username"], f"Role: {admin['role']}")
+        audit("Login", details=f"Role: {admin['role']}")
         return redirect(url_for("admin_dashboard"))
     with get_db() as db:
         student = db.execute(
@@ -1687,7 +1695,9 @@ def admin_dashboard():
                FROM certificate_requests r JOIN students s ON s.id=r.student_id
                ORDER BY r.id DESC LIMIT 8"""
         ).fetchall()
-        audit_rows = db.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8").fetchall()
+        audit_rows = [dict(row) for row in db.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 8").fetchall()]
+        for row in audit_rows:
+            row["display_time"] = format_audit_timestamp(row.get("created_at"))
     return render_template("admin_dashboard.html", **ctx, certs=certs, requests=requests, audit_rows=audit_rows, templates=TEMPLATES, academic_year=setting("default_academic_year", current_academic_year()))
 
 
@@ -2716,6 +2726,9 @@ def admin_report_audit():
     if where: sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY id DESC LIMIT 2000"
     with get_db() as db: rows=db.execute(sql,tuple(params)).fetchall()
+    rows = [dict(row) for row in rows]
+    for row in rows:
+        row["display_time"] = format_audit_timestamp(row.get("created_at"))
     headers=["Time","Actor","Role","Action","Entity","Entity ID","Details"]
     data=[(x["created_at"],x["actor_name"],x["actor_role"],x["action"],x["entity_type"],x["entity_id"],x["details"]) for x in rows]
     report_format=request.args.get("format","csv").lower()
