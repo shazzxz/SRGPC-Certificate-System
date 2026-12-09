@@ -73,7 +73,8 @@
     <div class="live-preview-wrap">
       <div id="certificateLivePreview" class="certificate-live-stage"
            data-logo-url="{{ url_for('static', filename='college_logo.png') }}"
-           data-qr-url="{{ url_for('static', filename='preview_qr.png') }}"
+           data-qr-url="{{ url_for('static', filename='preview_qr.png', v='2') }}"
+           data-qr-light-url="{{ url_for('static', filename='preview_qr_light.png', v='2') }}"
            data-teacher-url="{{ url_for('signature_preview', kind='teacher') if teacher_sig else '' }}"
            data-principal-url="{{ url_for('signature_preview', kind='principal') if principal_sig else '' }}">
         <svg id="certificateLiveSvg" class="certificate-live-svg" viewBox="0 0 842 595" role="img" aria-label="Live certificate preview" preserveAspectRatio="xMidYMid meet"></svg>
