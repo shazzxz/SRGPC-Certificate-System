@@ -45,9 +45,20 @@
 </section>
 
 <section class="panel history-panel">
-  <div class="panel-head"><div><h2>Recent Activity</h2><p>Latest actions recorded in the system.</p></div><a class="text-link" href="{{ url_for('admin_audit') }}">View all</a></div>
+  <div class="panel-head"><div><h2>Recent Activity</h2><p>Latest changes made in the portal.</p></div><a class="text-link" href="{{ url_for('admin_audit') }}">View all</a></div>
   <div class="activity-list">
-    {% for row in audit_rows[:6] %}<div class="activity-row"><div class="activity-main"><strong>{{ row.action }}</strong><span>{{ row.actor_name }} · {{ row.entity_type }}{% if row.entity_id %} · {{ row.entity_id }}{% endif %}</span></div><small class="activity-time">{{ row.created_at }}</small></div>{% else %}<div class="empty-card">No activity recorded yet.</div>{% endfor %}
+    {% for row in audit_rows[:6] %}
+      {% set is_login = row.action|lower in ['login', 'admin google login'] %}
+      <div class="activity-row">
+        <div class="activity-main">
+          <strong>{{ row.action }}</strong>
+          <span>By {{ row.actor_name }} · {{ (row.actor_role or 'user')|replace('_', ' ')|title }}{% if not is_login and row.entity_type %} · {{ row.entity_type|title }}{% if row.entity_id %} #{{ row.entity_id }}{% endif %}{% endif %}</span>
+          {% if is_login %}<small class="activity-details">Signed in to the portal.</small>
+          {% elif row.details %}<small class="activity-details">{{ row.details }}</small>{% endif %}
+        </div>
+        <time class="activity-time" datetime="{{ row.created_at }}">{{ row.display_time or row.created_at }}</time>
+      </div>
+    {% else %}<div class="empty-card">No activity recorded yet.</div>{% endfor %}
   </div>
 </section>
 {% endblock %}
