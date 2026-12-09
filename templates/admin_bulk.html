@@ -1,35 +1,27 @@
 {% extends 'base.html' %}
-{% block title %}Bulk Generation · SRGPC{% endblock %}
-{% block heading %}Bulk Certificate Generation{% endblock %}
+{% block title %}Generate Certificate · Batch{% endblock %}
+{% block heading %}Generate Certificate{% endblock %}
 {% block subheading %}Upload a CSV file to generate certificates for multiple students.{% endblock %}
 {% block content %}
-<section class="csv-help-grid">
-  <section class="panel form-panel">
-    <div class="panel-head"><div><h2>Upload CSV</h2><p>Required columns: Name, Roll Number, Activity and Position.</p></div></div>
-    <form method="post" enctype="multipart/form-data" id="bulkForm"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-      <div class="upload-drop">
-        <label>CSV File<input type="file" name="csv_file" accept=".csv,text/csv" required></label>
-        <div class="bulk-actions"><button class="primary-btn inline-btn" type="submit"><span>Generate Batch</span><span>→</span></button><a class="ghost-btn" href="{{ url_for('admin_bulk') }}">Reset</a></div>
-      </div>
-      <div class="request-note"><span>Required</span>Name · Roll Number · Activity · Position</div>
-      <div class="request-note"><span>Optional</span>Certificate Type · Academic Year · Template · Font Family</div>
-      <div class="request-note"><span>Duplicate protection</span>Exact matching valid certificates are skipped automatically; skipped rows are listed in the result.</div>
-    </form>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><div><h2>CSV Format</h2><p>Use the exact header names shown below.</p></div></div>
-    <div class="table-wrap">
-      <pre class="csv-example">Name,Roll Number,Department,Programme,Semester,Activity,Position,Certificate Type,Academic Year,Template,Font Family
-Rahul Sharma,CSE24001,CSE,B.Tech,5,Coding Competition,1st Position,Achievement,2026-27,classic,Helvetica
-Priya Singh,CSE24002,CSE,B.Tech,5,Debate,2nd Position,Participation,2026-27,royal,Times</pre>
-      <div class="csv-columns">
-        <div class="csv-column-card"><b>Required</b><span>Name, Roll Number, Activity, Position</span></div>
-        <div class="csv-column-card"><b>Academic</b><span>Department · Programme · Semester</span></div><div class="csv-column-card"><b>Optional</b><span>Certificate Type · Academic Year</span></div>
-        <div class="csv-column-card"><b>Style</b><span>Template: classic / modern / emerald / midnight / royal / burgundy / skyline / minimal</span></div>
-        <div class="csv-column-card"><b>Font</b><span>Helvetica / Times / Courier</span></div>
-      </div>
-    </div>
-  </section>
+<nav class="generator-mode-switch" aria-label="Certificate generation mode">
+  <a href="{{ url_for('admin_generate_page') }}">Single certificate</a>
+  <a class="active" aria-current="page" href="{{ url_for('admin_bulk') }}">Batch from CSV</a>
+</nav>
+<section class="panel batch-generator-panel">
+  <div class="panel-head"><div><h2>Batch certificate generation</h2><p>Upload one CSV file to create certificates for multiple students.</p></div></div>
+  <form method="post" enctype="multipart/form-data" id="bulkForm" class="batch-generator-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label for="csv_file">CSV file</label>
+    <input id="csv_file" type="file" name="csv_file" accept=".csv,text/csv" required>
+    <p class="batch-required"><strong>Required columns:</strong> Name, Roll Number, Activity, Position.</p>
+    <p class="batch-required"><strong>Optional columns:</strong> Department, Programme, Semester, Certificate Type, Academic Year, Template, Font Family.</p>
+    <p class="batch-required">Rows with missing details or an existing matching certificate are skipped.</p>
+    <button class="primary-btn" type="submit">Generate batch certificates</button>
+  </form>
+  <details class="batch-csv-format"><summary>CSV format</summary>
+    <pre class="csv-example">Name,Roll Number,Department,Programme,Semester,Activity,Position,Certificate Type,Academic Year,Template,Font Family
+Rahul Sharma,CSE24001,CSE,Diploma,5,Coding Competition,1st Position,Achievement,2026-27,classic,Helvetica
+Priya Singh,CSE24002,CSE,Diploma,5,Debate,2nd Position,Participation,2026-27,royal,Times</pre>
+  </details>
 </section>
 {% endblock %}

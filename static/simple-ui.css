@@ -1057,3 +1057,31 @@ body.portal-simple .request-empty {
     max-width: none;
   }
 }
+
+
+
+/* Plain search rows and student directory. */
+body.portal-simple .simple-search-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #e5e8ed}
+body.portal-simple .simple-search-form input[name="q"]{flex:1 1 340px;min-width:0;max-width:620px;height:38px;margin:0!important;padding:8px 10px!important;border:1px solid #cbd2dc!important;border-radius:3px!important;background:#fff!important;color:#202833!important;font-size:13px!important}
+body.portal-simple .simple-search-form .secondary-btn{min-height:38px;padding:8px 14px!important;border-radius:3px!important;font-size:12px!important}
+body.portal-simple .certificate-archive-panel .panel-head,body.portal-simple .student-directory-panel .panel-head{padding:14px 16px!important;border-bottom:1px solid #e5e8ed}
+body.portal-simple .certificate-archive-panel .panel-head h2,body.portal-simple .student-directory-panel .panel-head h2{margin:0!important;font-size:15px!important}
+body.portal-simple .student-directory-panel table td small{display:block;margin-top:3px;color:#667085!important;font-size:11px!important}
+body.portal-simple .student-directory-panel table td,body.portal-simple .certificate-archive-panel table td{vertical-align:middle}
+body.portal-simple .generator-mode-switch{display:flex;align-items:center;gap:0;margin:0 0 14px;border-bottom:1px solid #d8dee6}
+body.portal-simple .generator-mode-switch a{display:inline-flex;align-items:center;min-height:40px;margin-right:22px;border-bottom:2px solid transparent;color:#667085;font-size:13px;text-decoration:none}
+body.portal-simple .generator-mode-switch a.active{border-bottom-color:#234f86;color:#234f86;font-weight:600}
+body.portal-simple .batch-generator-panel{max-width:820px;border-radius:4px!important}
+body.portal-simple .batch-generator-panel .panel-head{padding:15px 18px!important;border-bottom:1px solid #e5e8ed}
+body.portal-simple .batch-generator-panel .panel-head h2{margin:0!important;font-size:15px!important}
+body.portal-simple .batch-generator-panel .panel-head p{margin:4px 0 0!important;color:#667085!important;font-size:12px!important}
+body.portal-simple .batch-generator-form{display:grid;gap:10px;padding:16px 18px!important}
+body.portal-simple .batch-generator-form label{color:#344054!important;font-size:13px!important;font-weight:600!important}
+body.portal-simple .batch-generator-form input[type="file"]{width:100%;min-height:40px;padding:8px;border:1px solid #cbd2dc;border-radius:3px;background:#fff;font-size:12px}
+body.portal-simple .batch-generator-form .batch-required{margin:0;color:#667085!important;font-size:12px!important;line-height:1.5!important}
+body.portal-simple .batch-generator-form .batch-required strong{color:#344054!important}
+body.portal-simple .batch-generator-form .primary-btn{justify-self:start;margin-top:4px;padding:10px 15px!important;border-radius:3px!important}
+body.portal-simple .batch-csv-format{margin:0 18px 16px;border-top:1px solid #e5e8ed;padding-top:10px}
+body.portal-simple .batch-csv-format summary{color:#475467;font-size:12px;cursor:pointer}
+body.portal-simple .batch-csv-format pre{margin-top:10px;overflow-x:auto}
+@media(max-width:600px){body.portal-simple .simple-search-form input[name="q"]{flex-basis:100%;max-width:none}body.portal-simple .generator-mode-switch a{margin-right:16px;font-size:12px}body.portal-simple .batch-generator-form{padding:14px!important}}

@@ -6,25 +6,25 @@
 {% block content %}
 <section class="stats-grid" aria-label="Certificate summary">
   <div class="stat-card"><span class="stat-label">Total Certificates</span><strong>{{ total_certs }}</strong><span class="stat-note">All issued records</span></div>
-  <div class="stat-card"><span class="stat-label">Needs Review</span><strong>{{ attention }}</strong><span class="stat-note">Pending or under review</span></div>
+  <div class="stat-card"><span class="stat-label">Pending Requests</span><strong>{{ attention }}</strong><span class="stat-note">Waiting to be processed</span></div>
   <div class="stat-card"><span class="stat-label">Issued Today</span><strong>{{ today }}</strong><span class="stat-note">Certificates created today</span></div>
   <div class="stat-card"><span class="stat-label">Valid Certificates</span><strong>{{ valid }}</strong><span class="stat-note">Currently valid</span></div>
 </section>
 
 <section class="panel history-panel">
   <div class="panel-head">
-    <div><h2>Pending Requests</h2><p>Requests waiting for review or certificate issuance.</p></div>
+    <div><h2>Pending Requests</h2><p>Requests waiting to be processed.</p></div>
     <a class="text-link" href="{{ url_for('admin_requests',status='All') }}">View requests</a>
   </div>
   <div class="request-list">
-    {% for r in requests if r.status in ['Pending','Under Review'] %}
+    {% for r in requests if r.display_status == 'Pending' %}
     <a class="request-row dashboard-request-row" href="{{ url_for('admin_request_detail',request_id=r.id) }}">
       <div>
         <strong>{{ r.student_name or r.name }}</strong>
         <span>{{ r.student_roll or r.roll_number }} · {{ r.request_type }}{% if r.activity and r.activity != 'Student request' %} · {{ r.activity }}{% endif %}</span>
         <small>{{ r.created_at }}</small>
       </div>
-      <span class="status-chip status-{{ r.status|lower|replace(' ','-') }}">{{ r.status }}</span>
+      <span class="status-chip status-pending">Pending</span>
     </a>
     {% else %}
     <div class="empty-card">No requests need attention.</div>

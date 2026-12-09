@@ -3,6 +3,10 @@
 {% block heading %}Generate Certificate{% endblock %}
 {% block subheading %}Enter the details below and review the certificate before issuing it.{% endblock %}
 {% block content %}
+<nav class="generator-mode-switch" aria-label="Certificate generation mode">
+  <a class="active" aria-current="page" href="{{ url_for('admin_generate_page') }}">Single certificate</a>
+  <a href="{{ url_for('admin_bulk') }}">Batch from CSV</a>
+</nav>
 <section class="content-grid generator-layout">
   <section class="panel form-panel generator-form-panel">
     <div class="panel-head">

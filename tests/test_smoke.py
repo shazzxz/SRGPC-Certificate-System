@@ -96,12 +96,94 @@ def test_admin_interface_keeps_only_core_request_navigation(app):
     requests_html = requests_page.get_data(as_text=True)
     assert 'name="q"' in requests_html
     assert "Pending" in requests_html
-    assert "Under Review" in requests_html
+    assert "Under Review" not in requests_html
     for field in ("department", "programme", "semester", "from_date", "to_date"):
         assert f'name="{field}"' not in requests_html
     assert "Export CSV" not in requests_html
     assert "Export PDF" not in requests_html
 
+
+
+
+def test_admin_archive_students_and_batch_are_kept_simple(app):
+    _, client = app
+    login_page = client.get("/")
+    token = csrf(login_page.get_data(as_text=True))
+    login = client.post(
+        "/login",
+        data={"role": "admin", "username": "ADMIN", "password": "0000", "_csrf_token": token},
+        follow_redirects=False,
+    )
+    assert login.status_code == 302
+
+    dashboard_html = client.get("/admin").get_data(as_text=True)
+    assert 'href="/admin/students"' in dashboard_html
+    assert "Students" in dashboard_html
+    assert "Bulk Generation" not in dashboard_html
+
+    archive = client.get("/admin/certificates")
+    assert archive.status_code == 200
+    archive_html = archive.get_data(as_text=True)
+    assert 'name="q"' in archive_html
+    for field in ("department", "programme", "academic_year", "certificate_type", "cert_status", "from_date", "to_date"):
+        assert f'name="{field}"' not in archive_html
+    assert "Export CSV" not in archive_html
+    assert "Export PDF" not in archive_html
+
+    directory = client.get("/admin/students")
+    assert directory.status_code == 200
+    directory_html = directory.get_data(as_text=True)
+    assert "Student Directory" in directory_html
+    assert 'name="q"' in directory_html
+    assert "Reset" not in directory_html
+    assert 'name="department"' not in directory_html
+
+    single = client.get("/admin/generate")
+    assert single.status_code == 200
+    single_html = single.get_data(as_text=True)
+    assert "Batch from CSV" in single_html
+    assert 'href="/admin/bulk"' in single_html
+
+    batch = client.get("/admin/bulk")
+    assert batch.status_code == 200
+    batch_html = batch.get_data(as_text=True)
+    assert "Generate Certificate" in batch_html
+    assert "Single certificate" in batch_html
+    assert "Bulk Generation" not in batch_html
+
+
+def test_legacy_under_review_requests_appear_as_pending_in_admin(app):
+    from app import get_db
+
+    _, client = app
+    login_page = client.get("/")
+    token = csrf(login_page.get_data(as_text=True))
+    login = client.post(
+        "/login",
+        data={"role": "admin", "username": "ADMIN", "password": "0000", "_csrf_token": token},
+        follow_redirects=False,
+    )
+    assert login.status_code == 302
+
+    with get_db() as db:
+        student = db.execute(
+            "INSERT INTO students(username,password_hash,mobile,roll_number,gmail,name,created_at) "
+            "VALUES('legacy-student','hash','9000000000','LEGACY001','legacy@example.com','Legacy Student','2026-11-01') "
+            "RETURNING id"
+        ).fetchone()
+        db.execute(
+            "INSERT INTO certificate_requests(student_id,name,roll_number,request_type,activity,position,status,created_at,note) "
+            "VALUES(?,?,?,?,?,?,?,?,?)",
+            (student["id"],"Legacy Student","LEGACY001","Achievement","Old Event","First","Under Review","2026-11-02","Old request"),
+        )
+        db.commit()
+
+    page = client.get("/admin/requests?status=Pending")
+    html = page.get_data(as_text=True)
+    assert page.status_code == 200
+    assert "Legacy Student" in html
+    assert "Under Review" not in html
+    assert "Review request" in html
 
 def test_security_headers(app):
     _, client = app

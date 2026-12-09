@@ -1,49 +1,36 @@
 {% extends 'base.html' %}
 {% block title %}Certificate Requests · SRGPC{% endblock %}
-{% block heading %}Certificate Requests{% endblock %}
+{% block heading %}Requests{% endblock %}
 {% block subheading %}Review and issue certificates requested by students.{% endblock %}
 {% block content %}
 <section class="panel request-queue-panel">
-  <div class="panel-head">
-    <div><h2>Requests</h2></div>
-  </div>
-
   <nav class="request-status-tabs" aria-label="Filter requests by status">
-    {% for s in ['All','Pending','Under Review','Generated','Rejected'] %}
-      <a href="{{ url_for('admin_requests',status=s,q=query) }}"
-         class="request-status-tab {% if status==s %}active{% endif %}"
-         {% if status==s %}aria-current="page"{% endif %}>{{ s }}</a>
+    {% for s in ['All','Pending','Generated','Rejected'] %}
+      <a href="{{ url_for('admin_requests',status=s,q=query) }}" class="request-status-tab {% if status==s %}active{% endif %}" {% if status==s %}aria-current="page"{% endif %}>{{ s }}</a>
     {% endfor %}
   </nav>
-
   <form class="request-search" method="get" role="search">
     <input type="hidden" name="status" value="{{ status }}">
     <input name="q" value="{{ query }}" placeholder="Search by student name, roll number or request" aria-label="Search requests">
     <button class="secondary-btn" type="submit">Search</button>
     {% if query %}<a class="clear-link" href="{{ url_for('admin_requests',status=status) }}">Clear</a>{% endif %}
   </form>
-
   <div class="request-cards">
     {% for r in requests %}
     <article class="request-card">
       <div class="request-card-head">
-        <div>
-          <h3>{{ r.student_name or r.name }}</h3>
-          <p>{{ r.student_roll or r.roll_number }}{% if r.gmail %} · {{ r.gmail }}{% endif %}</p>
-        </div>
-        <span class="status-chip status-{{ r.status|lower|replace(' ','-') }}">{{ r.status }}</span>
+        <div><h3>{{ r.student_name or r.name }}</h3><p>{{ r.student_roll or r.roll_number }}{% if r.gmail %} · {{ r.gmail }}{% endif %}</p></div>
+        <span class="status-chip status-{{ r.display_status|lower|replace(' ','-') }}">{{ r.display_status }}</span>
       </div>
-
       {% if r.activity == 'Student request' %}
         <p class="request-summary">{{ r.note or 'Certificate requested by student.' }}</p>
       {% else %}
         <p class="request-summary"><strong>{{ r.request_type }}</strong>{% if r.activity %} · {{ r.activity }}{% endif %}{% if r.position %} · {{ r.position }}{% endif %}</p>
         {% if r.note %}<p class="request-summary request-note-text">{{ r.note }}</p>{% endif %}
       {% endif %}
-
       <div class="request-card-footer">
         <small>{{ r.created_at }}</small>
-        {% if r.status in ['Pending','Under Review'] %}
+        {% if r.display_status == 'Pending' %}
           <a class="request-action-link" href="{{ url_for('admin_request_detail',request_id=r.id) }}">Review request</a>
         {% elif r.certificate_id %}
           <a class="request-action-link" href="{{ url_for('admin_certificate_detail',certificate_id=r.certificate_id) }}">Open certificate</a>
@@ -52,9 +39,7 @@
         {% endif %}
       </div>
     </article>
-    {% else %}
-      <div class="empty-card request-empty">No requests found.</div>
-    {% endfor %}
+    {% else %}<div class="empty-card request-empty">No requests found.</div>{% endfor %}
   </div>
 </section>
 {% endblock %}

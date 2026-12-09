@@ -14,7 +14,7 @@
     {% endif %}
     <p>Submitted {{ request.created_at }} · Academic year {{ request.academic_year }}</p>
   </div>
-  <span class="status-chip status-{{ request.status|lower|replace(' ','-') }}">{{ request.status }}</span>
+  <span class="status-chip status-{{ request.display_status|lower|replace(' ','-') }}">{{ request.display_status }}</span>
 </section>
 
 <div class="dashboard-grid admin-request-workspace">
@@ -51,7 +51,7 @@
       <div><h2>Issue certificate</h2><p>Recipient details are linked to the student's account automatically.</p></div>
     </div>
 
-    {% if request.status in ['Pending','Under Review'] %}
+    {% if request.display_status == 'Pending' %}
     <form method="post" action="{{ url_for('admin_request_generate',request_id=request.id) }}" class="admin-generate-request">
       <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
@@ -122,7 +122,7 @@
       <div class="timeline-row">
         <span class="timeline-dot"></span>
         <div>
-          <div class="timeline-top"><strong>{{ update.status }}</strong><small>{{ update.created_at }}</small></div>
+          <div class="timeline-top"><strong>{{ 'Pending' if update.status == 'Under Review' else update.status }}</strong><small>{{ update.created_at }}</small></div>
           <p>{{ update.message }}</p><span>{{ update.actor_name }}</span>
         </div>
       </div>

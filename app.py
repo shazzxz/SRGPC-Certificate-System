@@ -1674,14 +1674,14 @@ def admin_base_context(active):
     with get_db() as db:
         total_students = db.execute("SELECT COUNT(*) c FROM students").fetchone()["c"]
         total_certs = db.execute("SELECT COUNT(*) c FROM certificates").fetchone()["c"]
-        pending = db.execute("SELECT COUNT(*) c FROM certificate_requests WHERE status='Pending'").fetchone()["c"]
-        under_review = db.execute("SELECT COUNT(*) c FROM certificate_requests WHERE status='Under Review'").fetchone()["c"]
-        attention = pending + under_review
+        pending = db.execute(
+            "SELECT COUNT(*) c FROM certificate_requests WHERE status IN ('Pending','Under Review')"
+        ).fetchone()["c"]
         today_sql = "SELECT COUNT(*) c FROM certificates WHERE DATE(created_at) = CURRENT_DATE" if DATABASE_URL else "SELECT COUNT(*) c FROM certificates WHERE date(created_at)=date('now','localtime')"
         today = db.execute(today_sql).fetchone()["c"]
         valid = db.execute("SELECT COUNT(*) c FROM certificates WHERE status='Valid'").fetchone()["c"]
         revoked = db.execute("SELECT COUNT(*) c FROM certificates WHERE status='Revoked'").fetchone()["c"]
-    return dict(active=active, total_students=total_students, total_certs=total_certs, pending=pending, under_review=under_review, attention=attention, today=today, valid=valid, revoked=revoked, admin_username=ADMIN_USERNAME, admin_role=session.get('admin_role','superadmin'))
+    return dict(active=active, total_students=total_students, total_certs=total_certs, pending=pending, attention=pending, today=today, valid=valid, revoked=revoked, admin_username=ADMIN_USERNAME, admin_role=session.get('admin_role','superadmin'))
 
 
 @app.get("/admin")
@@ -1691,7 +1691,8 @@ def admin_dashboard():
     with get_db() as db:
         certs = db.execute("SELECT * FROM certificates ORDER BY id DESC LIMIT 8").fetchall()
         requests = db.execute(
-            """SELECT r.*, s.name student_name, s.roll_number student_roll
+            """SELECT r.*, s.name student_name, s.roll_number student_roll,
+                      CASE WHEN r.status='Under Review' THEN 'Pending' ELSE r.status END AS display_status
                FROM certificate_requests r JOIN students s ON s.id=r.student_id
                ORDER BY r.id DESC LIMIT 8"""
         ).fetchall()
@@ -1827,34 +1828,20 @@ def student_certificate_detail(certificate_id):
 def admin_certificates():
     ctx = admin_base_context("certificates")
     search = clean(request.args.get("q"), 100)
-    department = clean(request.args.get("department"), 60)
-    programme = clean(request.args.get("programme"), 60)
-    semester = clean(request.args.get("semester"), 10)
-    academic_year = clean(request.args.get("academic_year"), 20)
-    certificate_type = clean(request.args.get("certificate_type"), 60)
-    cert_status = clean(request.args.get("cert_status"), 30)
-    from_date = clean(request.args.get("from_date"), 10)
-    to_date = clean(request.args.get("to_date"), 10)
-    where=[]; params=[]
+    sql = "SELECT * FROM certificates"
+    params = []
     if search:
-        like=f"%{search}%"
-        where.append("(LOWER(name) LIKE LOWER(?) OR LOWER(roll_number) LIKE LOWER(?) OR LOWER(certificate_id) LIKE LOWER(?) OR LOWER(activity) LIKE LOWER(?) OR LOWER(position) LIKE LOWER(?))")
-        params.extend([like,like,like,like,like])
-    if department in DEPARTMENTS: where.append("department=?"); params.append(department)
-    if programme in PROGRAMMES: where.append("programme=?"); params.append(programme)
-    if semester in SEMESTERS: where.append("semester=?"); params.append(semester)
-    if academic_year: where.append("academic_year=?"); params.append(academic_year)
-    if certificate_type in REQUEST_TYPES: where.append("certificate_type=?"); params.append(certificate_type)
-    if cert_status in {"Valid","Revoked","Reissued"}: where.append("status=?"); params.append(cert_status)
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", from_date): where.append("substr(created_at,1,10)>=?"); params.append(from_date)
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", to_date): where.append("substr(created_at,1,10)<=?"); params.append(to_date)
-    sql="SELECT * FROM certificates"
-    if where: sql += " WHERE " + " AND ".join(where)
+        like = f"%{search}%"
+        sql += (
+            " WHERE LOWER(name) LIKE LOWER(?) OR LOWER(roll_number) LIKE LOWER(?) "
+            "OR LOWER(certificate_id) LIKE LOWER(?) OR LOWER(activity) LIKE LOWER(?) "
+            "OR LOWER(position) LIKE LOWER(?)"
+        )
+        params.extend([like] * 5)
     sql += " ORDER BY id DESC"
     with get_db() as db:
-        certs=db.execute(sql,tuple(params)).fetchall()
-        years=db.execute("SELECT DISTINCT academic_year FROM certificates WHERE academic_year<>'' ORDER BY academic_year DESC").fetchall()
-    return render_template("admin_certificates.html", **ctx, certs=certs, templates=TEMPLATES, search=search, department=department, programme=programme, semester=semester, academic_year=academic_year, certificate_type=certificate_type, cert_status=cert_status, from_date=from_date, to_date=to_date, departments=DEPARTMENTS, programmes=PROGRAMMES, semesters=SEMESTERS, request_types=REQUEST_TYPES, academic_years=[row["academic_year"] for row in years])
+        certs = db.execute(sql, tuple(params)).fetchall()
+    return render_template("admin_certificates.html", **ctx, certs=certs, search=search)
 
 
 @app.get("/admin/verify")
@@ -2034,30 +2021,31 @@ def admin_templates_save():
 def admin_students():
     ctx = admin_base_context("students")
     search = clean(request.args.get("q"), 100)
-    department = clean(request.args.get("department"), 60)
-    programme = clean(request.args.get("programme"), 60)
-    semester = clean(request.args.get("semester"), 10)
     where = []
     params = []
     if search:
-        where.append("(LOWER(name) LIKE LOWER(?) OR LOWER(roll_number) LIKE LOWER(?) OR LOWER(username) LIKE LOWER(?) OR LOWER(gmail) LIKE LOWER(?))")
         like = f"%{search}%"
-        params.extend([like, like, like, like])
-    if department in DEPARTMENTS:
-        where.append("department=?"); params.append(department)
-    if programme in PROGRAMMES:
-        where.append("programme=?"); params.append(programme)
-    if semester in SEMESTERS:
-        where.append("semester=?"); params.append(semester)
-    sql = "SELECT id,username,mobile,roll_number,gmail,name,department,programme,semester,academic_year,created_at,admin_enabled FROM students"
-    if where: sql += " WHERE " + " AND ".join(where)
+        where.append(
+            "(LOWER(name) LIKE LOWER(?) OR LOWER(roll_number) LIKE LOWER(?) "
+            "OR LOWER(username) LIKE LOWER(?) OR LOWER(gmail) LIKE LOWER(?))"
+        )
+        params.extend([like] * 4)
+    sql = """
+        SELECT students.id, students.username, students.mobile, students.roll_number,
+               students.gmail, students.name, students.department, students.programme,
+               students.semester, students.academic_year, students.created_at,
+               (SELECT COUNT(*) FROM certificate_requests r
+                WHERE r.student_id=students.id) AS request_count,
+               (SELECT COUNT(*) FROM certificates c
+                WHERE LOWER(c.roll_number)=LOWER(students.roll_number)) AS certificate_count
+        FROM students
+    """
+    if where:
+        sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY LOWER(name), id DESC"
     with get_db() as db:
         students = db.execute(sql, tuple(params)).fetchall()
-    return render_template("admin_students.html", **ctx, students=students, search=search, department=department, programme=programme, semester=semester, departments=DEPARTMENTS, programmes=PROGRAMMES, semesters=SEMESTERS)
-
-
-
+    return render_template("admin_students.html", **ctx, students=students, search=search)
 
 
 @app.post("/admin/student/<int:student_id>/reset-password")
@@ -2123,12 +2111,14 @@ def admin_student_delete(student_id):
 def admin_requests():
     ctx = admin_base_context("requests")
     status = clean(request.args.get("status"), 40) or "All"
-    if status != "All" and status not in REQUEST_STATUSES:
+    if status not in {"All", "Pending", "Generated", "Rejected"}:
         status = "All"
     query = clean(request.args.get("q"), 100)
     where = []
     params = []
-    if status in REQUEST_STATUSES:
+    if status == "Pending":
+        where.append("r.status IN ('Pending','Under Review')")
+    elif status in {"Generated", "Rejected"}:
         where.append("r.status=?")
         params.append(status)
     if query:
@@ -2142,7 +2132,8 @@ def admin_requests():
         )
         params.extend([like] * 9)
     sql = """SELECT r.*, s.username, s.gmail, s.name AS student_name,
-                    s.roll_number AS student_roll
+                    s.roll_number AS student_roll,
+                    CASE WHEN r.status='Under Review' THEN 'Pending' ELSE r.status END AS display_status
              FROM certificate_requests r
              JOIN students s ON s.id=r.student_id"""
     if where:
@@ -2156,7 +2147,6 @@ def admin_requests():
         requests=rows,
         status=status,
         query=query,
-        request_statuses=REQUEST_STATUSES,
     )
 
 
@@ -2168,7 +2158,8 @@ def admin_request_detail(request_id):
         req = db.execute(
             """SELECT r.*, s.name student_name, s.roll_number student_roll, s.gmail student_gmail,
                       s.mobile student_mobile, s.department student_department,
-                      s.programme student_programme, s.semester student_semester
+                      s.programme student_programme, s.semester student_semester,
+                      CASE WHEN r.status='Under Review' THEN 'Pending' ELSE r.status END AS display_status
                FROM certificate_requests r JOIN students s ON s.id=r.student_id
                WHERE r.id=?""",
             (request_id,),
@@ -2182,25 +2173,13 @@ def admin_request_detail(request_id):
 @app.post("/admin/request/<int:request_id>/review")
 @admin_permission("requests")
 def admin_request_review(request_id):
+    # Compatibility endpoint for old forms; requests are handled directly from Pending.
     with get_db() as db:
-        req = db.execute("SELECT * FROM certificate_requests WHERE id=?", (request_id,)).fetchone()
-        if not req:
-            flash("Certificate request not found.", "error")
-            return redirect(url_for("admin_requests"))
-        if req["status"] != "Pending":
-            flash("Only pending requests can be moved to review.", "error")
-            return redirect(url_for("admin_requests"))
-        now = datetime.now().isoformat(timespec="seconds")
-        db.execute(
-            "UPDATE certificate_requests SET status='Under Review', processed_at=NULL, processed_by=? WHERE id=?",
-            (session.get("username", ADMIN_USERNAME), request_id),
-        )
-        add_request_update(db, request_id, "Under Review", "Request moved to under review.", session.get("admin_role","admin"), session.get("username", ADMIN_USERNAME))
-        db.commit()
-    notify_student(req["student_id"], "Request under review", "Your certificate request is now being reviewed by the college team.")
-    audit("Review request", "request", request_id, "Moved to Under Review")
-    flash("Request moved to review.", "success")
-    return redirect(url_for("admin_requests", status="Under Review"))
+        exists = db.execute("SELECT id FROM certificate_requests WHERE id=?", (request_id,)).fetchone()
+    if not exists:
+        flash("Certificate request not found.", "error")
+        return redirect(url_for("admin_requests"))
+    return redirect(url_for("admin_request_detail", request_id=request_id))
 
 
 @app.post("/admin/request/<int:request_id>/generate")
@@ -2682,7 +2661,7 @@ def admin_report_audit():
 @app.get("/admin/bulk")
 @admin_permission("bulk")
 def admin_bulk():
-    ctx = admin_base_context("bulk")
+    ctx = admin_base_context("generate")
     return render_template("admin_bulk.html", **ctx, request_types=REQUEST_TYPES, academic_year=setting("default_academic_year", current_academic_year()))
 
 
