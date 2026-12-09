@@ -566,7 +566,7 @@ def test_qr_preview_toggle_and_certificate_qr_background_are_transparent(app):
     assert "const includeQr=qrToggle ? qrToggle.checked : true;" in preview
     assert "qrToggle.addEventListener('change',refreshQr)" in preview
     assert "qrToggle.addEventListener('input',refreshQr)" in preview
-    assert "app.js', v='18'" in base
+    assert "app.js', v='19'" in base
 
     # Both certificate themes use separate transparent QR assets; no tile/filter.
     assert "addQrTransparencyFilter" not in preview
