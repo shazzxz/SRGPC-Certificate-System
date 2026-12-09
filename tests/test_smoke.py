@@ -845,7 +845,7 @@ def test_original_certificate_style_is_restored_and_preview_cache_is_fresh():
     renderer = (root / "certificate_renderer.py").read_text(encoding="utf-8")
 
     # Keep the original single-line footer, crest scale, and template art.
-    assert "filename='app.js', v='14'" in base_template
+    assert "filename='app.js', v='15'" in base_template
     assert "Protected footer panel" not in preview
     assert "addText(svg,'SRGPC',cx,125" in preview
     assert "addImage(svg,stage.dataset.logoUrl,cx-32,40,64,64)" in preview
