@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% block title %}Bulk Generation · SRGPC{% endblock %}
 {% block heading %}Bulk Certificate Generation{% endblock %}
-{% block subheading %}Upload a CSV, validate every row, and create a ZIP of verified certificates without layout drift.{% endblock %}
+{% block subheading %}Upload a CSV file to generate certificates for multiple students.{% endblock %}
 {% block content %}
 <section class="csv-help-grid">
   <section class="panel form-panel">
-    <div class="panel-head"><div><h2>Upload CSV</h2><p>Required columns: Name, Roll Number, Activity and Position.</p></div><span class="pill">Batch ZIP</span></div>
+    <div class="panel-head"><div><h2>Upload CSV</h2><p>Required columns: Name, Roll Number, Activity and Position.</p></div></div>
     <form method="post" enctype="multipart/form-data" id="bulkForm"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
       <div class="upload-drop">
         <label>CSV File<input type="file" name="csv_file" accept=".csv,text/csv" required></label>
@@ -18,7 +18,7 @@
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>CSV Format</h2><p>Use the exact header names shown below.</p></div><span class="pill">students.csv</span></div>
+    <div class="panel-head"><div><h2>CSV Format</h2><p>Use the exact header names shown below.</p></div></div>
     <div class="table-wrap">
       <pre class="csv-example">Name,Roll Number,Department,Programme,Semester,Activity,Position,Certificate Type,Academic Year,Template,Font Family
 Rahul Sharma,CSE24001,CSE,B.Tech,5,Coding Competition,1st Position,Achievement,2026-27,classic,Helvetica

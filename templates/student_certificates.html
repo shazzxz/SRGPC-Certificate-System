@@ -1,17 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}My Certificates · SRGPC{% endblock %}
 {% block heading %}My Certificates{% endblock %}
-{% block subheading %}Your issued certificates, linked to your student account.{% endblock %}
-{% block topaction %}<a href="{{ url_for('student_request_page') }}" class="primary-btn">＋ Request Certificate</a>{% endblock %}
+{% block subheading %}Certificates issued to your student account.{% endblock %}
+{% block topaction %}<a href="{{ url_for('student_request_page') }}" class="primary-btn">Request Certificate</a>{% endblock %}
 {% block content %}
-<section class="student-certificate-intro panel">
-  <div>
-    <span class="eyebrow">CERTIFICATE WALLET</span>
-    <h2>{{ certs|length }} certificate{{ '' if certs|length==1 else 's' }} available</h2>
-    <p class="student-wallet-recipient">{{ student.name }} · Roll {{ student.roll_number }}</p>
-  </div>
-</section>
-<section class="student-cards">
+<section class="student-cards" aria-label="Issued certificates">
   {% for item in certs %}
   <article class="certificate-card">
     <div class="card-head"><span class="status-chip status-{{ item.status|lower }}">{{ item.status }}</span><small>{{ item.created_at }}</small></div>
@@ -28,7 +21,7 @@
   <div class="empty-card student-wallet-empty">
     <h3>No certificates yet</h3>
     <p>Certificates issued to your account will appear here.</p>
-    <a class="primary-btn inline-btn" href="{{ url_for('student_request_page') }}">Request a certificate →</a>
+    <a class="primary-btn inline-btn" href="{{ url_for('student_request_page') }}">Request a certificate</a>
   </div>
   {% endfor %}
 </section>

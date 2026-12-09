@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Certificate Requests · SRGPC{% endblock %}
 {% block heading %}Certificate Requests{% endblock %}
-{% block subheading %}Review student submissions, move them through workflow, then generate the final certificate.{% endblock %}
+{% block subheading %}Review student submissions and update their status. Generate certificates for approved requests.{% endblock %}
 {% block content %}
 <section class="stats-grid request-stats">
   <div class="stat-card"><span class="stat-label">Pending</span><strong>{{ requests|selectattr('status','equalto','Pending')|list|length }}</strong><span class="stat-note">Needs review</span></div>
@@ -10,7 +10,7 @@
   <div class="stat-card"><span class="stat-label">Rejected</span><strong>{{ requests|selectattr('status','equalto','Rejected')|list|length }}</strong><span class="stat-note">Needs correction</span></div>
 </section>
 <section class="panel history-panel">
-  <div class="panel-head"><div><h2>Request Queue</h2><p>Use filters to focus on the work that needs attention.</p></div></div>
+  <div class="panel-head"><div><h2>Request Queue</h2><p>Filter requests by status, student and academic details.</p></div></div>
   <div class="filter-tabs">
     {% for s in ['All','Pending','Under Review','Generated','Rejected'] %}<a href="{{ url_for('admin_requests',status=s,q=query,department=department,programme=programme,semester=semester,from_date=from_date,to_date=to_date) }}" class="filter-tab {% if status==s %}active{% endif %}">{{ s }}</a>{% endfor %}
   </div>
