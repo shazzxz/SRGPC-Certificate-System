@@ -977,3 +977,38 @@ def test_footer_rows_have_small_template_specific_inset_from_lower_border():
     assert "const footerBaselines=" in preview
     assert "const footerY=595-(footerBaselines[tpl]??50)" in preview
     assert "footer.idX,footerY" in preview
+
+
+def test_public_verifier_uses_the_simple_institutional_responsive_ui():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    page = (root / "templates" / "public_verify.html").read_text(encoding="utf-8")
+    css = (root / "static" / "public-verify.css").read_text(encoding="utf-8")
+
+    assert "public-verify.css" in page
+    assert "responsive-layout.css" in page
+    assert 'name="viewport"' in page
+
+    # The public verifier must no longer use the old glass/gradient treatment.
+    assert "radial-gradient" not in css
+    assert "linear-gradient" not in css
+    assert "backdrop-filter" not in css
+    assert "box-shadow: none" in css
+    assert "width: min(920px, 100%)" in css
+
+    # Keep the search, valid/invalid states and all record fields in the page.
+    for phrase in (
+        "certificate_id",
+        "Certificate Verified",
+        "Certificate Record Found",
+        "Certificate Not Found",
+        "Certificate ID",
+        "Roll Number",
+        "Authenticity:",
+    ):
+        assert phrase in page
+
+    # Narrow layouts must stack search controls and verification fields.
+    assert "@media (max-width: 640px)" in css
+    assert "grid-template-columns: minmax(0, 1fr)" in css
