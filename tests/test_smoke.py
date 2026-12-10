@@ -185,6 +185,42 @@ def test_legacy_under_review_requests_appear_as_pending_in_admin(app):
     assert "Under Review" not in html
     assert "Review request" in html
 
+
+
+def test_site_wide_responsive_layout_is_loaded_on_all_screen_types():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    css_path = root / "static" / "responsive-layout.css"
+    css = css_path.read_text(encoding="utf-8")
+
+    # The same final responsive layer applies to the signed-in portal and
+    # the standalone login, registration, verification and error screens.
+    for name in ("base.html", "login.html", "register.html", "public_verify.html", "404.html", "500.html"):
+        template = (root / "templates" / name).read_text(encoding="utf-8")
+        assert "responsive-layout.css" in template
+        assert 'name="viewport"' in template
+
+    # Desktop layout must shrink safely, while smaller screens reflow.
+    assert "grid-template-columns: var(--portal-sidebar-width) minmax(0, 1fr)" in css
+    assert "min-width: 0 !important" in css
+    assert "@media (max-width: 1080px)" in css
+    assert "@media (max-width: 820px)" in css
+    assert "@media (max-width: 560px)" in css
+
+    # Long content is contained by its own component, not by the page width.
+    assert "overflow-x: auto !important" in css
+    assert "overscroll-behavior-x: contain" in css
+    assert "body.glass-ui.portal-simple .table-wrap" in css
+    assert "body.glass-ui.portal-simple .action-cell" in css
+
+    # Short/tall viewport ratios must not lock the sidebar to a fixed content
+    # height; it scrolls independently while the main document remains fluid.
+    assert "100svh" in css
+    assert "overflow-y: auto !important" in css
+    assert "body.public-verify" in css
+    assert "body.auth-body" in css
+
 def test_security_headers(app):
     _, client = app
     response = client.get("/")
